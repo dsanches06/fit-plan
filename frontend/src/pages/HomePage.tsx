@@ -14,7 +14,7 @@ const highlights = [
   { label: 'A sua privacidade em primeiro lugar', Icon: ShieldCheck },
 ]
 
-function InicioPage() {
+function HomePage() {
   return (
     <section className="relative isolate mt-2 flex min-h-0 flex-none flex-col overflow-hidden bg-gradient-to-br from-sky-50 via-white to-blue-50 sm:mt-0 sm:min-h-[60vh] sm:flex-1">
       <div className="relative flex flex-none flex-col justify-center pt-9 pb-6 pl-[42px] pr-4 sm:flex-1 sm:py-10 sm:pl-12 sm:pr-0">
@@ -94,4 +94,4 @@ function InicioPage() {
   )
 }
 
-export default InicioPage
+export default HomePage

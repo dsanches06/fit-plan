@@ -29,7 +29,7 @@ const features = [
   },
 ]
 
-function SobrePage() {
+function AboutPage() {
   return (
     <section className="relative isolate flex min-h-[60vh] flex-1 flex-col justify-center overflow-hidden bg-gradient-to-br from-sky-50 via-white to-blue-50 py-7 pl-[42px] pr-4 sm:py-8 sm:pl-12 sm:pr-0">
       <img
@@ -102,4 +102,4 @@ function SobrePage() {
   )
 }
 
-export default SobrePage
+export default AboutPage

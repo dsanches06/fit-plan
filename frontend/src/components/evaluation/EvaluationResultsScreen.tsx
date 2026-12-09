@@ -1,0 +1,180 @@
+import { useState } from 'react'
+import {
+  Apple,
+  CheckCircle2,
+  ClipboardList,
+  Dumbbell,
+  Lightbulb,
+  Printer,
+} from 'lucide-react'
+import {
+  evaluationOptions,
+  goalOptions,
+} from '../../types/evaluation.constants'
+import type {
+  Answers,
+  EvaluationResult,
+  EvaluationType,
+  ResultSection,
+} from '../../types/evaluation'
+
+type EvaluationResultsScreenProps = {
+  answers: Answers
+  evaluationType: EvaluationType
+  result: EvaluationResult
+}
+
+function EvaluationResultsScreen({
+  answers,
+  evaluationType,
+  result,
+}: EvaluationResultsScreenProps) {
+  const [activeSection, setActiveSection] = useState<ResultSection>('resumo')
+  const height = Number(answers.height)
+  const weight = Number(answers.weight)
+  const bodyMassIndex = weight / (height / 100) ** 2
+  const selectedGoal =
+    goalOptions.find(({ value }) => value === answers.goal)?.label ?? '—'
+  const selectedEvaluation =
+    evaluationOptions.find(({ value }) => value === evaluationType)?.label ??
+    '—'
+  const sections = [
+    { id: 'resumo' as const, label: 'Resumo', Icon: ClipboardList },
+    ...(evaluationType !== 'alimentar'
+      ? [{ id: 'treino' as const, label: 'Plano de Treino', Icon: Dumbbell }]
+      : []),
+    ...(evaluationType !== 'corporal'
+      ? [{ id: 'alimentar' as const, label: 'Plano Alimentar', Icon: Apple }]
+      : []),
+    {
+      id: 'recomendacoes' as const,
+      label: 'Recomendações',
+      Icon: Lightbulb,
+    },
+  ]
+  const activeSectionLabel =
+    sections.find(({ id }) => id === activeSection)?.label ?? 'Resultado'
+  const activeSectionItems =
+    activeSection === 'treino'
+      ? result.workoutPlan
+      : activeSection === 'alimentar'
+        ? result.mealPlan
+        : result.recommendations
+
+  return (
+    <section className="flex min-h-[60vh] flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
+      <div className="flex min-h-0 flex-1">
+        <aside className="w-44 shrink-0 border-r border-slate-200 bg-slate-50 p-3 sm:w-52 sm:p-4">
+          <nav aria-label="Secções do resultado" className="space-y-1">
+            {sections.map(({ id, label, Icon }) => {
+              const isActive = activeSection === id
+
+              return (
+                <button
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-teal-700 text-white shadow-sm'
+                      : 'text-slate-700 hover:bg-slate-200'
+                  }`}
+                  key={id}
+                  onClick={() => setActiveSection(id)}
+                  type="button"
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              )
+            })}
+          </nav>
+        </aside>
+
+        <div className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-7">
+          {activeSection === 'resumo' ? (
+            <div className="mx-auto max-w-5xl">
+              <div
+                className="mb-6 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-900"
+                role="status"
+              >
+                <CheckCircle2
+                  className="h-6 w-6 shrink-0 text-emerald-600"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="font-semibold">
+                    A sua avaliação foi concluída!
+                  </p>
+                  <p className="text-sm text-emerald-800">
+                    Consulte abaixo o resumo e as secções do seu plano.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-2xl font-bold text-slate-900">
+                  Resumo da sua Avaliação
+                </h1>
+                <button
+                  className="inline-flex shrink-0 items-center gap-2 rounded-md bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+                  onClick={() => window.print()}
+                  type="button"
+                >
+                  <Printer className="h-4 w-4" aria-hidden="true" />
+                  Imprimir
+                </button>
+              </div>
+              <p className="mt-1 text-sm text-slate-600">
+                Os seus dados e o plano personalizado gerado para si.
+              </p>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                  <p className="text-sm font-medium text-slate-500">IMC</p>
+                  <p className="mt-1 text-2xl font-bold text-slate-900">
+                    {Number.isFinite(bodyMassIndex)
+                      ? bodyMassIndex.toFixed(1)
+                      : '—'}
+                  </p>
+                </article>
+                <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                  <p className="text-sm font-medium text-slate-500">
+                    Objetivo
+                  </p>
+                  <p className="mt-1 text-lg font-bold text-slate-900">
+                    {selectedGoal}
+                  </p>
+                </article>
+                <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                  <p className="text-sm font-medium text-slate-500">
+                    Tipo de avaliação
+                  </p>
+                  <p className="mt-1 text-lg font-bold text-slate-900">
+                    {selectedEvaluation}
+                  </p>
+                </article>
+              </div>
+            </div>
+          ) : (
+            <section className="mx-auto max-w-4xl">
+              <h1 className="text-2xl font-bold text-slate-900">
+                {activeSectionLabel}
+              </h1>
+              <ul className="mt-5 space-y-3">
+                {activeSectionItems.map((item, index) => (
+                  <li
+                    className="rounded-xl border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-700 shadow-sm"
+                    key={`${activeSection}-${index}`}
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default EvaluationResultsScreen

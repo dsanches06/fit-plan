@@ -1,0 +1,106 @@
+import {
+  Dumbbell,
+  Flame,
+  Heart,
+  Target,
+  UserRound,
+} from 'lucide-react'
+import type { Answers, EvaluationType } from './evaluation'
+
+export const steps = [
+  {
+    label: 'Dados Corporais',
+    title: 'Informações Corporais',
+    description: 'Ajude-nos a conhecer o seu perfil.',
+    Icon: UserRound,
+  },
+  {
+    label: 'Atividade Física',
+    title: 'Atividade Física e Saúde',
+    description: 'Conte-nos sobre o seu estilo de vida.',
+    Icon: Dumbbell,
+  },
+  {
+    label: 'Objetivos',
+    title: 'Objetivos e Preferências',
+    description: 'Qual é o seu principal objetivo?',
+    Icon: Target,
+  },
+]
+
+export const initialAnswers: Answers = {
+  age: '',
+  sex: '',
+  height: '',
+  weight: '',
+  practicesSport: '',
+  weeklyFrequency: '',
+  gymFrequency: '',
+  trainingType: '',
+  healthConditions: [],
+  usesSupplements: '',
+  goal: '',
+  goalDetails: '',
+  foodPreference: [],
+}
+
+export const fieldClassName =
+  'mt-2 h-11 w-full rounded-lg border border-slate-300 bg-white/90 px-3 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15'
+
+export const goalOptions = [
+  {
+    value: 'emagrecer',
+    label: 'Emagrecer',
+    description: 'Perder peso de forma saudável',
+    Icon: Flame,
+    isFilled: true,
+  },
+  {
+    value: 'ganhar-massa',
+    label: 'Aumentar Massa Muscular',
+    description: 'Ganhar força e massa',
+    Icon: Dumbbell,
+    isFilled: false,
+  },
+  {
+    value: 'manter-peso',
+    label: 'Manter o Peso',
+    description: 'Equilibrar o peso atual',
+    Icon: Heart,
+    isFilled: true,
+  },
+]
+
+export const evaluationOptions: {
+  value: EvaluationType
+  label: string
+  description: string
+}[] = [
+  {
+    value: 'corporal',
+    label: 'Avaliação Corporal',
+    description: 'Plano de treino',
+  },
+  {
+    value: 'alimentar',
+    label: 'Avaliação Alimentar',
+    description: 'Plano de refeições',
+  },
+  {
+    value: 'ambas',
+    label: 'Ambas as Avaliações',
+    description: 'Treino + Alimentação',
+  },
+]
+
+export const foodPreferenceOptions = [
+  { value: 'sem-restricoes', label: 'Sem restrições' },
+  { value: 'vegetariana', label: 'Vegetariana' },
+  { value: 'vegana', label: 'Vegana' },
+  { value: 'sem-gluten', label: 'Sem glúten', requiresAllergy: true },
+  { value: 'sem-lactose', label: 'Sem lactose', requiresAllergy: true },
+  { value: 'outra', label: 'Outra' },
+]
+
+export const PREVIEW_FAILURE_DELAY_MS = 8000
+export const ERROR_REDIRECT_DELAY_MS = 5000

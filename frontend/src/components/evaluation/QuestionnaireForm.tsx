@@ -1,0 +1,235 @@
+import type { FormEventHandler } from 'react'
+import { ArrowLeft, ArrowRight, Check, Info } from 'lucide-react'
+import { Link } from 'react-router'
+import athleteImage from '../../assets/atletico.png'
+import runnerImage from '../../assets/corredora.png'
+import targetImage from '../../assets/dardo_azul_cinzento.png'
+import targetTealImage from '../../assets/dardo_azul_petroleo.png'
+import PhysicalActivityForm from './PhysicalActivityForm'
+import BodyDataForm from './BodyDataForm'
+import GoalPreferencesForm from './GoalPreferencesForm'
+import { steps } from '../../types/evaluation.constants'
+import type { AnswerChangeHandler, Answers } from '../../types/evaluation'
+
+type QuestionnaireFormProps = {
+  step: number
+  answers: Answers
+  canContinue: boolean
+  onSubmit: FormEventHandler<HTMLFormElement>
+  onBack: () => void
+  onUpdateAnswer: AnswerChangeHandler
+  onUpdateGymFrequency: (value: string) => void
+  onUpdateHealthCondition: (condition: string, checked: boolean) => void
+  onUpdateFoodPreference: (preference: string, checked: boolean) => void
+}
+
+function QuestionnaireForm({
+  step,
+  answers,
+  canContinue,
+  onSubmit,
+  onBack,
+  onUpdateAnswer,
+  onUpdateGymFrequency,
+  onUpdateHealthCondition,
+  onUpdateFoodPreference,
+}: QuestionnaireFormProps) {
+  const currentStep = steps[step]
+  const questionnaireImage = step === 1 ? runnerImage : athleteImage
+  const questionnaireImageClassName =
+    step === 1
+      ? 'pointer-events-none absolute right-8 top-0 z-0 hidden h-[82%] w-[22%] object-contain object-top opacity-20 lg:block'
+      : 'pointer-events-none absolute right-8 top-1/2 z-0 hidden h-[90%] w-[70%] -translate-y-1/2 object-contain object-right opacity-25 lg:block'
+
+  return (
+    <>
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 px-8 py-16 text-center shadow-sm lg:hidden">
+        <h1 className="text-xl font-bold text-slate-900">
+          Questionário disponível no desktop
+        </h1>
+        <p className="max-w-md text-sm leading-relaxed text-slate-600">
+          Estamos a preparar uma versão adaptada para telemóveis. Por enquanto,
+          aceda ao questionário num ecrã maior.
+        </p>
+        <Link
+          className="mt-2 inline-flex items-center gap-2 rounded-full bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+          to="/"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Voltar ao início
+        </Link>
+      </div>
+
+      <section
+        className={`relative hidden ${
+          step === 2 ? 'min-h-[62vh]' : 'min-h-[68vh]'
+        } flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 shadow-lg lg:inline-flex`}
+      >
+        <ol
+          className="flex w-full border-b border-slate-200/80 bg-white/45 px-8 py-6 sm:px-12"
+          aria-label="Etapas do questionário"
+        >
+          {steps.map(({ label }, index) => {
+            const isCurrent = index === step
+            const isCompleted = index < step
+
+            return (
+              <li
+                className="relative flex flex-1 flex-col items-center"
+                key={label}
+              >
+                {index < steps.length - 1 && (
+                  <span
+                    className={`absolute left-1/2 top-[18px] z-0 h-px w-full ${
+                      isCompleted ? 'bg-teal-700' : 'bg-slate-300'
+                    }`}
+                    aria-hidden="true"
+                  />
+                )}
+                <span
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-semibold ${
+                    isCurrent
+                      ? 'border-teal-800 bg-teal-800 text-white'
+                      : isCompleted
+                        ? 'border-teal-700 bg-teal-700 text-white'
+                        : 'border-slate-400 bg-white text-slate-700'
+                  }`}
+                >
+                  {isCompleted ? (
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    index + 1
+                  )}
+                </span>
+                <span
+                  className={`mt-2 text-center text-xs font-medium ${
+                    isCurrent ? 'text-slate-900' : 'text-slate-600'
+                  }`}
+                >
+                  {label}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+
+        <div className="px-8 pt-4 sm:px-12">
+          {step === 0 ? (
+            <Link
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 transition-colors hover:text-teal-800"
+              to="/"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Voltar
+            </Link>
+          ) : (
+            <button
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 transition-colors hover:text-teal-800"
+              onClick={onBack}
+              type="button"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Voltar
+            </button>
+          )}
+        </div>
+
+        <div className="relative flex flex-1 items-stretch px-8 py-6 sm:px-12">
+          {step < 2 ? (
+            <img
+              src={questionnaireImage}
+              alt=""
+              aria-hidden="true"
+              className={questionnaireImageClassName}
+            />
+          ) : (
+            <img
+              src={targetImage}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute right-6 top-1 z-0 hidden h-56 w-56 object-contain opacity-70 lg:block"
+            />
+          )}
+
+          <form
+            className="relative z-10 flex w-full flex-col"
+            onSubmit={onSubmit}
+          >
+            <div className={step === 2 ? 'w-full' : 'max-w-[760px]'}>
+              <div className="mb-6 flex items-center gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-800">
+                  {step === 2 ? (
+                    <img
+                      src={targetTealImage}
+                      alt=""
+                      aria-hidden="true"
+                      className="h-12 w-12 object-contain"
+                    />
+                  ) : (
+                    <currentStep.Icon className="h-7 w-7" aria-hidden="true" />
+                  )}
+                </span>
+                <div>
+                  <h1 className="text-xl font-bold text-slate-900">
+                    {currentStep.title}
+                  </h1>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {currentStep.description}
+                  </p>
+                </div>
+              </div>
+
+              {step === 0 && (
+                <BodyDataForm
+                  answers={answers}
+                  onUpdateAnswer={onUpdateAnswer}
+                />
+              )}
+              {step === 1 && (
+                <PhysicalActivityForm
+                  answers={answers}
+                  onUpdateAnswer={onUpdateAnswer}
+                  onUpdateGymFrequency={onUpdateGymFrequency}
+                  onUpdateHealthCondition={onUpdateHealthCondition}
+                />
+              )}
+              {step === 2 && (
+                <GoalPreferencesForm
+                  answers={answers}
+                  canContinue={canContinue}
+                  onUpdateAnswer={onUpdateAnswer}
+                  onUpdateFoodPreference={onUpdateFoodPreference}
+                />
+              )}
+            </div>
+
+            {step !== 2 && (
+              <div className="mt-auto flex w-full flex-col gap-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <p className="flex w-full items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-xs leading-relaxed text-slate-700 sm:max-w-2xl sm:flex-1">
+                  <Info
+                    className="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
+                    aria-hidden="true"
+                  />
+                  {step === 0
+                    ? 'Estes dados serão usados para calcular o seu IMC e personalizar o seu plano.'
+                    : 'Estas informações ajudam a criar um plano seguro e eficaz.'}
+                </p>
+                <button
+                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-end rounded-full bg-teal-700 px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:bg-slate-300"
+                  disabled={!canContinue}
+                  type="submit"
+                >
+                  Próximo
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </form>
+        </div>
+      </section>
+    </>
+  )
+}
+
+export default QuestionnaireForm

@@ -1,0 +1,30 @@
+export type Answers = {
+  age: string
+  sex: string
+  height: string
+  weight: string
+  practicesSport: string
+  weeklyFrequency: string
+  gymFrequency: string
+  trainingType: string
+  healthConditions: string[]
+  usesSupplements: string
+  goal: string
+  goalDetails: string
+  foodPreference: string[]
+}
+
+export type EvaluationType = 'corporal' | 'alimentar' | 'ambas'
+
+export type ResultSection = 'resumo' | 'treino' | 'alimentar' | 'recomendacoes'
+
+export type EvaluationResult = {
+  workoutPlan: string[]
+  mealPlan: string[]
+  recommendations: string[]
+}
+
+export type AnswerChangeHandler = (
+  field: keyof Answers,
+  value: string,
+) => void
