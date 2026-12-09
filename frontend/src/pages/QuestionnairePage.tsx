@@ -1,16 +1,17 @@
 import { useState, type FormEvent } from 'react'
 import {
-  Activity,
   ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
+  Dumbbell,
   Info,
   Target,
   UserRound,
 } from 'lucide-react'
 import { Link } from 'react-router'
 import athleteImage from '../assets/atletico.png'
+import runnerImage from '../assets/corredora.png'
 
 const steps = [
   {
@@ -21,9 +22,9 @@ const steps = [
   },
   {
     label: 'Atividade Física',
-    title: 'Atividade Física',
-    description: 'Conte-nos um pouco sobre a sua rotina de movimento.',
-    Icon: Activity,
+    title: 'Atividade Física e Saúde',
+    description: 'Conte-nos sobre o seu estilo de vida.',
+    Icon: Dumbbell,
   },
   {
     label: 'Objetivos',
@@ -38,10 +39,12 @@ type Answers = {
   sex: string
   height: string
   weight: string
-  activityLevel: string
-  activeDays: string
-  activities: string
-  limitations: string
+  practicesSport: string
+  weeklyFrequency: string
+  gymFrequency: string
+  trainingType: string
+  healthConditions: string[]
+  usesSupplements: string
   goal: string
   goalDetails: string
 }
@@ -51,16 +54,63 @@ const initialAnswers: Answers = {
   sex: '',
   height: '',
   weight: '',
-  activityLevel: '',
-  activeDays: '',
-  activities: '',
-  limitations: '',
+  practicesSport: '',
+  weeklyFrequency: '',
+  gymFrequency: '',
+  trainingType: '',
+  healthConditions: [],
+  usesSupplements: '',
   goal: '',
   goalDetails: '',
 }
 
 const fieldClassName =
   'mt-2 h-11 w-full rounded-lg border border-slate-300 bg-white/90 px-3 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15'
+
+type YesNoValue = '' | 'sim' | 'nao'
+
+type YesNoSelectorProps = {
+  label: string
+  value: string
+  onChange: (value: Exclude<YesNoValue, ''>) => void
+}
+
+function YesNoSelector({ label, value, onChange }: YesNoSelectorProps) {
+  const buttonClassName =
+    'h-9 min-w-16 rounded-md border px-4 text-sm font-semibold transition-colors'
+
+  return (
+    <fieldset className="min-w-0">
+      <legend className="text-sm font-semibold text-slate-800">{label}</legend>
+      <div className="mt-2 flex gap-2" role="group" aria-label={label}>
+        <button
+          aria-pressed={value === 'sim'}
+          className={`${buttonClassName} ${
+            value === 'sim'
+              ? 'border-emerald-600 bg-emerald-600 text-white'
+              : 'border-slate-300 bg-white/90 text-slate-800 hover:border-emerald-600'
+          }`}
+          onClick={() => onChange('sim')}
+          type="button"
+        >
+          Sim
+        </button>
+        <button
+          aria-pressed={value === 'nao'}
+          className={`${buttonClassName} ${
+            value === 'nao'
+              ? 'border-emerald-600 bg-emerald-600 text-white'
+              : 'border-slate-300 bg-white/90 text-slate-800 hover:border-emerald-600'
+          }`}
+          onClick={() => onChange('nao')}
+          type="button"
+        >
+          Não
+        </button>
+      </div>
+    </fieldset>
+  )
+}
 
 function QuestionnairePage() {
   const [step, setStep] = useState(0)
@@ -84,18 +134,28 @@ function QuestionnairePage() {
             weight <= 350,
         )
       : step === 1
-        ? Boolean(
-            answers.activityLevel &&
-              answers.activeDays !== '' &&
-              Number(answers.activeDays) >= 0 &&
-              Number(answers.activeDays) <= 7,
-          )
+        ? Boolean(answers.weeklyFrequency)
         : Boolean(answers.goal)
-
+  const questionnaireImage = step === 1 ? runnerImage : athleteImage
+  const questionnaireImageClassName =
+    step === 1
+      ? 'pointer-events-none absolute right-8 top-0 z-0 hidden h-[82%] w-[22%] object-contain object-top opacity-20 lg:block'
+      : 'pointer-events-none absolute right-8 top-1/2 z-0 hidden h-[90%] w-[70%] -translate-y-1/2 object-contain object-right opacity-25 lg:block'
   function updateAnswer(field: keyof Answers, value: string) {
     setAnswers((currentAnswers) => ({
       ...currentAnswers,
       [field]: value,
+    }))
+  }
+
+  function updateHealthCondition(condition: string, checked: boolean) {
+    setAnswers((currentAnswers) => ({
+      ...currentAnswers,
+      healthConditions: checked
+        ? [...currentAnswers.healthConditions, condition]
+        : currentAnswers.healthConditions.filter(
+            (currentCondition) => currentCondition !== condition,
+          ),
     }))
   }
 
@@ -139,35 +199,33 @@ function QuestionnairePage() {
             const isCompleted = index < step
 
             return (
-              <li className="flex flex-1 flex-col" key={label}>
-                <div className="flex items-center">
+              <li className="relative flex flex-1 flex-col items-center" key={label}>
+                {index < steps.length - 1 && (
                   <span
-                    aria-current={isCurrent ? 'step' : undefined}
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-semibold ${
-                      isCurrent
-                        ? 'border-teal-800 bg-teal-800 text-white'
-                        : isCompleted
-                          ? 'border-teal-700 bg-teal-700 text-white'
-                          : 'border-slate-400 bg-white text-slate-700'
+                    className={`absolute left-1/2 top-[18px] z-0 h-px w-full ${
+                      isCompleted ? 'bg-teal-700' : 'bg-slate-300'
                     }`}
-                  >
-                    {isCompleted ? (
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      index + 1
-                    )}
-                  </span>
-                  {index < steps.length - 1 && (
-                    <span
-                      className={`h-px flex-1 ${
-                        isCompleted ? 'bg-teal-700' : 'bg-slate-300'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  )}
-                </div>
+                    aria-hidden="true"
+                  />
+                )}
                 <span
-                  className={`mt-2 text-xs font-medium ${
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-semibold ${
+                    isCurrent
+                      ? 'border-teal-800 bg-teal-800 text-white'
+                      : isCompleted
+                        ? 'border-teal-700 bg-teal-700 text-white'
+                        : 'border-slate-400 bg-white text-slate-700'
+                  }`}
+                >
+                  {isCompleted ? (
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    index + 1
+                  )}
+                </span>
+                <span
+                  className={`mt-2 text-center text-xs font-medium ${
                     isCurrent ? 'text-slate-900' : 'text-slate-600'
                   }`}
                 >
@@ -199,16 +257,16 @@ function QuestionnairePage() {
           )}
         </div>
 
-        <div className="relative flex flex-1 items-start px-8 py-6 sm:px-12">
+        <div className="relative flex flex-1 items-stretch px-8 py-6 sm:px-12">
           <img
-            src={athleteImage}
+            src={questionnaireImage}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute right-8 top-1/2 z-0 hidden h-[90%] w-[70%] -translate-y-1/2 object-contain object-right opacity-25 lg:block"
+            className={questionnaireImageClassName}
           />
 
           {isComplete ? (
-            <div className="relative z-10 mx-auto w-full max-w-2xl rounded-2xl border border-emerald-200 bg-white/85 p-8 text-center shadow-sm">
+            <div className="relative z-10 mx-auto w-full max-w-2xl self-center rounded-2xl border border-emerald-200 bg-white/85 p-8 text-center shadow-sm">
               <CheckCircle2
                 className="mx-auto h-12 w-12 text-emerald-700"
                 aria-hidden="true"
@@ -229,203 +287,251 @@ function QuestionnairePage() {
             </div>
           ) : (
             <form
-              className="relative z-10 w-full max-w-2xl"
+              className="relative z-10 flex w-full flex-col"
               onSubmit={handleSubmit}
             >
-              <div className="mb-6 flex items-center gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-800">
-                  <currentStep.Icon className="h-7 w-7" aria-hidden="true" />
-                </span>
-                <div>
-                  <h1 className="text-xl font-bold text-slate-900">
-                    {currentStep.title}
-                  </h1>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {currentStep.description}
-                  </p>
+              <div className="max-w-[760px]">
+                <div className="mb-6 flex items-center gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-800">
+                    <currentStep.Icon className="h-7 w-7" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h1 className="text-xl font-bold text-slate-900">
+                      {currentStep.title}
+                    </h1>
+                    <p className="mt-1 text-sm text-slate-600">
+                      {currentStep.description}
+                    </p>
+                  </div>
                 </div>
+
+                {step === 0 && (
+                  <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                    <label className="block text-sm font-semibold text-slate-800">
+                      Idade *
+                      <input
+                        className={fieldClassName}
+                        max="120"
+                        min="1"
+                        name="age"
+                        onChange={(event) =>
+                          updateAnswer('age', event.currentTarget.value)
+                        }
+                        placeholder="Ex.: 30"
+                        required
+                        type="number"
+                        value={answers.age}
+                      />
+                    </label>
+
+                    <label className="block text-sm font-semibold text-slate-800">
+                      Sexo *
+                      <select
+                        className={fieldClassName}
+                        name="sex"
+                        onChange={(event) =>
+                          updateAnswer('sex', event.currentTarget.value)
+                        }
+                        required
+                        value={answers.sex}
+                      >
+                        <option value="">Selecione...</option>
+                        <option value="feminino">Feminino</option>
+                        <option value="masculino">Masculino</option>
+                        <option value="nao-informado">
+                          Prefiro não informar
+                        </option>
+                      </select>
+                    </label>
+
+                    <label className="block text-sm font-semibold text-slate-800">
+                      Altura (cm) *
+                      <input
+                        className={fieldClassName}
+                        max="250"
+                        min="50"
+                        name="height"
+                        onChange={(event) =>
+                          updateAnswer('height', event.currentTarget.value)
+                        }
+                        placeholder="Ex.: 175"
+                        required
+                        type="number"
+                        value={answers.height}
+                      />
+                    </label>
+
+                    <label className="block text-sm font-semibold text-slate-800">
+                      Peso atual (kg) *
+                      <input
+                        className={fieldClassName}
+                        max="350"
+                        min="20"
+                        name="weight"
+                        onChange={(event) =>
+                          updateAnswer('weight', event.currentTarget.value)
+                        }
+                        placeholder="Ex.: 70"
+                        required
+                        type="number"
+                        value={answers.weight}
+                      />
+                    </label>
+                  </div>
+                )}
+
+                {step === 1 && (
+                  <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                    <YesNoSelector
+                      label="Pratica desporto?"
+                      onChange={(value) =>
+                        updateAnswer('practicesSport', value)
+                      }
+                      value={answers.practicesSport}
+                    />
+
+                    <label className="block text-sm font-semibold text-slate-800">
+                      Frequência semanal *
+                      <select
+                        className={fieldClassName}
+                        name="weeklyFrequency"
+                        onChange={(event) =>
+                          updateAnswer(
+                            'weeklyFrequency',
+                            event.currentTarget.value,
+                          )
+                        }
+                        required
+                        value={answers.weeklyFrequency}
+                      >
+                        <option value="">Selecione...</option>
+                        <option value="0">Nenhuma atividade</option>
+                        <option value="1-2">1 a 2 vezes</option>
+                        <option value="3-4">3 a 4 vezes</option>
+                        <option value="5-6">5 a 6 vezes</option>
+                        <option value="diaria">Todos os dias</option>
+                      </select>
+                    </label>
+
+                    <label className="block text-sm font-semibold text-slate-800">
+                      Frequência de ginásio
+                      <select
+                        className={fieldClassName}
+                        name="gymFrequency"
+                        onChange={(event) =>
+                          updateAnswer('gymFrequency', event.currentTarget.value)
+                        }
+                        value={answers.gymFrequency}
+                      >
+                        <option value="">Selecione...</option>
+                        <option value="nunca">Nunca</option>
+                        <option value="1-2">1 a 2 vezes por semana</option>
+                        <option value="3-4">3 a 4 vezes por semana</option>
+                        <option value="5+">5 ou mais vezes por semana</option>
+                      </select>
+                    </label>
+
+                    <label className="block text-sm font-semibold text-slate-800">
+                      Tipo de treino
+                      <select
+                        className={fieldClassName}
+                        name="trainingType"
+                        onChange={(event) =>
+                          updateAnswer('trainingType', event.currentTarget.value)
+                        }
+                        value={answers.trainingType}
+                      >
+                        <option value="">Selecione...</option>
+                        <option value="musculacao">Musculação</option>
+                        <option value="cardio">Cardio</option>
+                        <option value="funcional">Treino funcional</option>
+                        <option value="outro">Outro</option>
+                      </select>
+                    </label>
+
+                    <fieldset className="min-w-0">
+                      <legend className="text-sm font-semibold text-slate-800">
+                        Condições relevantes:
+                      </legend>
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+                        {['Alergias', 'Diabetes', 'Outras'].map((condition) => (
+                          <label
+                            className="inline-flex items-center gap-1.5 text-xs text-slate-700"
+                            key={condition}
+                          >
+                            <input
+                              checked={answers.healthConditions.includes(
+                                condition,
+                              )}
+                              className="h-4 w-4 accent-teal-700"
+                              onChange={(event) =>
+                                updateHealthCondition(
+                                  condition,
+                                  event.currentTarget.checked,
+                                )
+                              }
+                              type="checkbox"
+                            />
+                            {condition}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+
+                    <YesNoSelector
+                      label="Uso de suplementos?"
+                      onChange={(value) =>
+                        updateAnswer('usesSupplements', value)
+                      }
+                      value={answers.usesSupplements}
+                    />
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div className="grid gap-5">
+                    <label className="block text-sm font-semibold text-slate-800">
+                      Objetivo principal *
+                      <select
+                        className={fieldClassName}
+                        name="goal"
+                        onChange={(event) =>
+                          updateAnswer('goal', event.currentTarget.value)
+                        }
+                        required
+                        value={answers.goal}
+                      >
+                        <option value="">Selecione...</option>
+                        <option value="perder-peso">Perder peso</option>
+                        <option value="ganhar-massa">
+                          Ganhar massa muscular
+                        </option>
+                        <option value="condicionamento">
+                          Melhorar o condicionamento físico
+                        </option>
+                        <option value="manter-saude">
+                          Manter a saúde e o bem-estar
+                        </option>
+                      </select>
+                    </label>
+
+                    <label className="block text-sm font-semibold text-slate-800">
+                      O que gostaria de alcançar?
+                      <textarea
+                        className="mt-2 min-h-24 w-full rounded-lg border border-slate-300 bg-white/90 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+                        name="goalDetails"
+                        onChange={(event) =>
+                          updateAnswer('goalDetails', event.currentTarget.value)
+                        }
+                        placeholder="Partilhe outros objetivos ou preferências (opcional)"
+                        value={answers.goalDetails}
+                      />
+                    </label>
+                  </div>
+                )}
               </div>
 
-              {step === 0 && (
-                <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-                  <label className="block text-sm font-semibold text-slate-800">
-                    Idade *
-                    <input
-                      className={fieldClassName}
-                      max="120"
-                      min="1"
-                      name="age"
-                      onChange={(event) =>
-                        updateAnswer('age', event.currentTarget.value)
-                      }
-                      placeholder="Ex.: 30"
-                      required
-                      type="number"
-                      value={answers.age}
-                    />
-                  </label>
-
-                  <label className="block text-sm font-semibold text-slate-800">
-                    Sexo *
-                    <select
-                      className={fieldClassName}
-                      name="sex"
-                      onChange={(event) =>
-                        updateAnswer('sex', event.currentTarget.value)
-                      }
-                      required
-                      value={answers.sex}
-                    >
-                      <option value="">Selecione...</option>
-                      <option value="feminino">Feminino</option>
-                      <option value="masculino">Masculino</option>
-                      <option value="nao-informado">Prefiro não informar</option>
-                    </select>
-                  </label>
-
-                  <label className="block text-sm font-semibold text-slate-800">
-                    Altura (cm) *
-                    <input
-                      className={fieldClassName}
-                      max="250"
-                      min="50"
-                      name="height"
-                      onChange={(event) =>
-                        updateAnswer('height', event.currentTarget.value)
-                      }
-                      placeholder="Ex.: 175"
-                      required
-                      type="number"
-                      value={answers.height}
-                    />
-                  </label>
-
-                  <label className="block text-sm font-semibold text-slate-800">
-                    Peso atual (kg) *
-                    <input
-                      className={fieldClassName}
-                      max="350"
-                      min="20"
-                      name="weight"
-                      onChange={(event) =>
-                        updateAnswer('weight', event.currentTarget.value)
-                      }
-                      placeholder="Ex.: 70"
-                      required
-                      type="number"
-                      value={answers.weight}
-                    />
-                  </label>
-                </div>
-              )}
-
-              {step === 1 && (
-                <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-                  <label className="block text-sm font-semibold text-slate-800">
-                    Nível de atividade *
-                    <select
-                      className={fieldClassName}
-                      name="activityLevel"
-                      onChange={(event) =>
-                        updateAnswer('activityLevel', event.currentTarget.value)
-                      }
-                      required
-                      value={answers.activityLevel}
-                    >
-                      <option value="">Selecione...</option>
-                      <option value="baixo">Baixo</option>
-                      <option value="leve">Leve</option>
-                      <option value="moderado">Moderado</option>
-                      <option value="intenso">Intenso</option>
-                    </select>
-                  </label>
-
-                  <label className="block text-sm font-semibold text-slate-800">
-                    Dias ativos por semana *
-                    <input
-                      className={fieldClassName}
-                      max="7"
-                      min="0"
-                      name="activeDays"
-                      onChange={(event) =>
-                        updateAnswer('activeDays', event.currentTarget.value)
-                      }
-                      placeholder="Ex.: 3"
-                      required
-                      type="number"
-                      value={answers.activeDays}
-                    />
-                  </label>
-
-                  <label className="block text-sm font-semibold text-slate-800 sm:col-span-2">
-                    Atividades que pratica
-                    <input
-                      className={fieldClassName}
-                      name="activities"
-                      onChange={(event) =>
-                        updateAnswer('activities', event.currentTarget.value)
-                      }
-                      placeholder="Ex.: caminhada, corrida, musculação"
-                      value={answers.activities}
-                    />
-                  </label>
-
-                  <label className="block text-sm font-semibold text-slate-800 sm:col-span-2">
-                    Limitações ou observações de saúde
-                    <textarea
-                      className="mt-2 min-h-20 w-full rounded-lg border border-slate-300 bg-white/90 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
-                      name="limitations"
-                      onChange={(event) =>
-                        updateAnswer('limitations', event.currentTarget.value)
-                      }
-                      placeholder="Opcional"
-                      value={answers.limitations}
-                    />
-                  </label>
-                </div>
-              )}
-
-              {step === 2 && (
-                <div className="grid gap-5">
-                  <label className="block text-sm font-semibold text-slate-800">
-                    Objetivo principal *
-                    <select
-                      className={fieldClassName}
-                      name="goal"
-                      onChange={(event) =>
-                        updateAnswer('goal', event.currentTarget.value)
-                      }
-                      required
-                      value={answers.goal}
-                    >
-                      <option value="">Selecione...</option>
-                      <option value="perder-peso">Perder peso</option>
-                      <option value="ganhar-massa">Ganhar massa muscular</option>
-                      <option value="condicionamento">
-                        Melhorar o condicionamento físico
-                      </option>
-                      <option value="manter-saude">
-                        Manter a saúde e o bem-estar
-                      </option>
-                    </select>
-                  </label>
-
-                  <label className="block text-sm font-semibold text-slate-800">
-                    O que gostaria de alcançar?
-                    <textarea
-                      className="mt-2 min-h-24 w-full rounded-lg border border-slate-300 bg-white/90 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
-                      name="goalDetails"
-                      onChange={(event) =>
-                        updateAnswer('goalDetails', event.currentTarget.value)
-                      }
-                      placeholder="Partilhe outros objetivos ou preferências (opcional)"
-                      value={answers.goalDetails}
-                    />
-                  </label>
-                </div>
-              )}
-
-              <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-auto flex w-full flex-col gap-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
                 <p className="flex max-w-md items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-xs leading-relaxed text-slate-700">
                   <Info
                     className="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
@@ -433,7 +539,9 @@ function QuestionnairePage() {
                   />
                   {step === 0
                     ? 'Estes dados serão usados para calcular o seu IMC e personalizar o seu plano.'
-                    : 'As respostas são usadas para personalizar a sua avaliação.'}
+                    : step === 1
+                      ? 'Estas informações ajudam a criar um plano seguro e eficaz.'
+                      : 'As respostas são usadas para personalizar a sua avaliação.'}
                 </p>
                 <button
                   className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-end rounded-full bg-teal-700 px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:bg-slate-300"
