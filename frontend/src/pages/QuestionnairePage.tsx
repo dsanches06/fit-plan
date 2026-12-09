@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
   Apple,
+  Brain,
   Check,
-  CheckCircle2,
   ClipboardList,
   Dumbbell,
   Flame,
@@ -13,7 +13,7 @@ import {
   Target,
   UserRound,
 } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import athleteImage from '../assets/atletico.png'
 import runnerImage from '../assets/corredora.png'
 import targetImage from '../assets/dardo_azul_cinzento.png'
@@ -101,6 +101,9 @@ const goalOptions = [
 
 type EvaluationType = 'corporal' | 'alimentar' | 'ambas'
 
+const PREVIEW_FAILURE_DELAY_MS = 8000
+const ERROR_REDIRECT_DELAY_MS = 5000
+
 const evaluationOptions: {
   value: EvaluationType
   label: string
@@ -186,10 +189,12 @@ function YesNoSelector({
 }
 
 function QuestionnairePage() {
+  const navigate = useNavigate()
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Answers>(initialAnswers)
-  const [isComplete, setIsComplete] = useState(false)
   const [isEvaluationModalOpen, setIsEvaluationModalOpen] = useState(false)
+  const [isPreparing, setIsPreparing] = useState(false)
+  const [hasEvaluationError, setHasEvaluationError] = useState(false)
   const [evaluationType, setEvaluationType] =
     useState<EvaluationType>('ambas')
   const currentStep = steps[step]
@@ -227,6 +232,32 @@ function QuestionnairePage() {
     step === 1
       ? 'pointer-events-none absolute right-8 top-0 z-0 hidden h-[82%] w-[22%] object-contain object-top opacity-20 lg:block'
       : 'pointer-events-none absolute right-8 top-1/2 z-0 hidden h-[90%] w-[70%] -translate-y-1/2 object-contain object-right opacity-25 lg:block'
+
+  useEffect(() => {
+    if (!isPreparing || hasEvaluationError) {
+      return
+    }
+
+    const timeoutId = window.setTimeout(
+      () => setHasEvaluationError(true),
+      PREVIEW_FAILURE_DELAY_MS,
+    )
+
+    return () => window.clearTimeout(timeoutId)
+  }, [hasEvaluationError, isPreparing])
+
+  useEffect(() => {
+    if (!hasEvaluationError) {
+      return
+    }
+
+    const timeoutId = window.setTimeout(
+      () => navigate('/'),
+      ERROR_REDIRECT_DELAY_MS,
+    )
+
+    return () => window.clearTimeout(timeoutId)
+  }, [hasEvaluationError, navigate])
   function updateAnswer(field: keyof Answers, value: string) {
     setAnswers((currentAnswers) => ({
       ...currentAnswers,
@@ -317,7 +348,98 @@ function QuestionnairePage() {
 
   function handleProceed() {
     setIsEvaluationModalOpen(false)
-    setIsComplete(true)
+    setIsPreparing(true)
+  }
+
+  const preparationScreen = (
+    <div className="relative flex min-h-[60vh] flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 p-6 shadow-md sm:p-10">
+      {hasEvaluationError && (
+        <div
+          className="absolute left-1/2 top-4 z-20 w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 shadow-lg"
+          role="alert"
+        >
+          <strong className="font-semibold">IA indisponível.</strong>{' '}
+          A avaliação não foi concluída. Vai regressar à página inicial em 5
+          segundos.
+        </div>
+      )}
+      <div
+        className="flex flex-1 flex-col items-center justify-center text-center"
+        role="status"
+      >
+        <div className="relative mx-auto h-20 w-20">
+          <span
+            className="absolute inset-0 animate-spin rounded-full border-4 border-emerald-500 border-r-slate-200"
+            aria-hidden="true"
+          />
+          <Brain
+            className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 text-teal-800"
+            aria-hidden="true"
+          />
+        </div>
+        <h1 className="mt-4 text-2xl font-bold text-slate-900">
+          A sua avaliação está a ser preparada...
+        </h1>
+        <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">
+          Os nossos agentes de IA vão analisar as suas respostas e preparar o
+          seu plano personalizado.
+        </p>
+        <p className="mx-auto mt-2 max-w-2xl text-xs leading-relaxed text-slate-500">
+          Pré-visualização do fluxo: a análise real será ativada quando a API
+          estiver ligada.
+        </p>
+        <ol
+          className="mx-auto mt-8 flex w-full max-w-2xl"
+          aria-label="Etapas da avaliação"
+        >
+          {['Analisar dados', 'Preparar plano', 'Finalizar avaliação'].map(
+            (label, index) => {
+              const isCompleted = index < 2
+
+              return (
+                <li
+                  className="relative flex flex-1 flex-col items-center"
+                  key={label}
+                >
+                  {index < 2 && (
+                    <span
+                      className={`absolute left-1/2 top-3 z-0 h-px w-full ${
+                        index === 0 ? 'bg-emerald-600' : 'bg-slate-300'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span
+                    className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full border text-xs font-semibold ${
+                      isCompleted
+                        ? 'border-emerald-600 bg-emerald-600 text-white'
+                        : 'border-slate-300 bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    {isCompleted ? (
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      3
+                    )}
+                  </span>
+                  <span
+                    className={`mt-2 text-center text-xs font-medium ${
+                      isCompleted ? 'text-slate-900' : 'text-slate-500'
+                    }`}
+                  >
+                    {label}
+                  </span>
+                </li>
+              )
+            },
+          )}
+        </ol>
+      </div>
+    </div>
+  )
+
+  if (isPreparing) {
+    return preparationScreen
   }
 
   return (
@@ -428,28 +550,7 @@ function QuestionnairePage() {
             />
           )}
 
-          {isComplete ? (
-            <div className="relative z-10 mx-auto w-full max-w-2xl self-center rounded-2xl border border-emerald-200 bg-white/85 p-8 text-center shadow-sm">
-              <CheckCircle2
-                className="mx-auto h-12 w-12 text-emerald-700"
-                aria-hidden="true"
-              />
-              <h1 className="mt-4 text-2xl font-bold text-slate-900">
-                Questionário concluído
-              </h1>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                As suas respostas foram reunidas nesta sessão. Por enquanto,
-                não são guardadas nem enviadas para um serviço.
-              </p>
-              <Link
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
-                to="/"
-              >
-                Voltar ao início
-              </Link>
-            </div>
-          ) : (
-            <form
+          <form
               className="relative z-10 flex w-full flex-col"
               onSubmit={handleSubmit}
             >
@@ -859,7 +960,6 @@ function QuestionnairePage() {
                 </div>
               )}
             </form>
-          )}
         </div>
 
         {isEvaluationModalOpen && (
