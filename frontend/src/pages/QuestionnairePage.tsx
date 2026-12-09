@@ -1105,7 +1105,7 @@ function QuestionnairePage() {
 
               {step !== 2 && (
                 <div className="mt-auto flex w-full flex-col gap-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="flex max-w-md items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-xs leading-relaxed text-slate-700">
+                  <p className="flex w-full items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-xs leading-relaxed text-slate-700 sm:max-w-2xl sm:flex-1">
                     <Info
                       className="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
                       aria-hidden="true"
