@@ -31,7 +31,7 @@ const features = [
 
 function SobrePage() {
   return (
-    <section className="relative isolate flex min-h-[60vh] flex-1 flex-col justify-center overflow-hidden bg-gradient-to-br from-sky-50 via-white to-blue-50 px-6 py-7 sm:px-10 sm:py-8 lg:px-14">
+    <section className="relative isolate flex min-h-[60vh] flex-1 flex-col justify-center overflow-hidden bg-gradient-to-br from-sky-50 via-white to-blue-50 px-7 py-7 sm:px-11 sm:py-8">
       <img
         src={fitnessImage}
         alt=""

@@ -22,10 +22,10 @@ export default function Header() {
           {navigationItems.map(({ to, label, Icon }) => (
             <NavLink
               className={({ isActive }) =>
-                `inline-flex items-center gap-1 border-b py-1 sm:gap-1.5 ${
+                `inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 transition-colors sm:gap-1.5 sm:px-3 sm:py-2 ${
                   isActive
-                    ? 'border-emerald-300 text-white'
-                    : 'border-transparent text-emerald-50 hover:text-white'
+                    ? 'bg-emerald-500 text-white'
+                    : 'text-emerald-50 hover:bg-white/10 hover:text-white'
                 }`
               }
               end={to === '/'}
