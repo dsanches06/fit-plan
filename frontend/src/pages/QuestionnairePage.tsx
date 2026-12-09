@@ -51,7 +51,7 @@ type Answers = {
   usesSupplements: string
   goal: string
   goalDetails: string
-  foodPreference: string
+  foodPreference: string[]
 }
 
 const initialAnswers: Answers = {
@@ -67,7 +67,7 @@ const initialAnswers: Answers = {
   usesSupplements: '',
   goal: '',
   goalDetails: '',
-  foodPreference: '',
+  foodPreference: [],
 }
 
 const fieldClassName =
@@ -95,6 +95,15 @@ const goalOptions = [
     Icon: Heart,
     isFilled: true,
   },
+]
+
+const foodPreferenceOptions = [
+  { value: 'sem-restricoes', label: 'Sem restrições' },
+  { value: 'vegetariana', label: 'Vegetariana' },
+  { value: 'vegana', label: 'Vegana' },
+  { value: 'sem-gluten', label: 'Sem glúten', requiresAllergy: true },
+  { value: 'sem-lactose', label: 'Sem lactose', requiresAllergy: true },
+  { value: 'outra', label: 'Outra' },
 ]
 
 type YesNoValue = '' | 'sim' | 'nao'
@@ -158,6 +167,15 @@ function QuestionnairePage() {
   const height = Number(answers.height)
   const weight = Number(answers.weight)
   const doesNotAttendGym = answers.gymFrequency === 'nunca'
+  const hasFoodAllergies = answers.healthConditions.includes('Alergias')
+  const hasNoDietaryRestrictions =
+    answers.foodPreference.includes('sem-restricoes')
+  const hasVegetarianPreference =
+    answers.foodPreference.includes('vegetariana')
+  const hasVeganPreference = answers.foodPreference.includes('vegana')
+  const hasOtherDietaryPreference = answers.foodPreference.some(
+    (preference) => preference !== 'sem-restricoes',
+  )
   const canContinue =
     step === 0
       ? Boolean(
@@ -204,6 +222,55 @@ function QuestionnairePage() {
         ? [...currentAnswers.healthConditions, condition]
         : currentAnswers.healthConditions.filter(
             (currentCondition) => currentCondition !== condition,
+          ),
+      ...(condition === 'Alergias'
+        ? {
+            foodPreference: currentAnswers.foodPreference.filter(
+              (preference) => {
+                if (checked) {
+                  return preference !== 'sem-restricoes'
+                }
+
+                return (
+                  preference !== 'sem-gluten' &&
+                  preference !== 'sem-lactose'
+                )
+              },
+            ),
+          }
+        : {}),
+    }))
+  }
+
+  function updateFoodPreference(preference: string, checked: boolean) {
+    const mutuallyExclusivePreferences =
+      preference === 'sem-restricoes'
+        ? [
+            'vegetariana',
+            'vegana',
+            'sem-gluten',
+            'sem-lactose',
+            'outra',
+          ]
+        : preference === 'vegetariana'
+          ? ['sem-restricoes', 'vegana']
+          : preference === 'vegana'
+            ? ['sem-restricoes', 'vegetariana']
+            : ['sem-restricoes']
+
+    setAnswers((currentAnswers) => ({
+      ...currentAnswers,
+      foodPreference: checked
+        ? [
+            ...currentAnswers.foodPreference.filter(
+              (currentPreference) =>
+                currentPreference !== preference &&
+                !mutuallyExclusivePreferences.includes(currentPreference),
+            ),
+            preference,
+          ]
+        : currentAnswers.foodPreference.filter(
+            (currentPreference) => currentPreference !== preference,
           ),
     }))
   }
@@ -353,7 +420,7 @@ function QuestionnairePage() {
               onSubmit={handleSubmit}
             >
               <div
-                className={step === 2 ? 'max-w-[850px]' : 'max-w-[760px]'}
+                className={step === 2 ? 'w-full' : 'max-w-[760px]'}
               >
                 <div className="mb-6 flex items-center gap-4">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-800">
@@ -569,11 +636,11 @@ function QuestionnairePage() {
 
                 {step === 2 && (
                   <div className="grid gap-5">
-                    <fieldset className="min-w-0">
+                    <fieldset className="min-w-0 max-w-[860px]">
                       <legend className="sr-only">
                         Qual é o seu principal objetivo? *
                       </legend>
-                      <div className="grid gap-3 sm:grid-cols-3">
+                      <div className="grid gap-4 sm:grid-cols-3">
                         {goalOptions.map(
                           ({ value, label, description, Icon, isFilled }) => {
                             const isSelected = answers.goal === value
@@ -627,33 +694,66 @@ function QuestionnairePage() {
                       </div>
                     </fieldset>
 
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      <div>
-                        <label className="block text-sm font-semibold text-slate-800">
-                          Preferências Alimentares
-                          <select
-                            className={fieldClassName}
-                            name="foodPreference"
-                            onChange={(event) =>
-                              updateAnswer(
-                                'foodPreference',
-                                event.currentTarget.value,
+                    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-x-6">
+                      <div className="min-w-0">
+                        <fieldset>
+                          <legend className="text-sm font-semibold text-slate-800">
+                            Preferências Alimentares
+                          </legend>
+                          <p className="mt-1 text-[11px] text-slate-600">
+                            Escolha uma dieta e combine com restrições, se aplicável.
+                          </p>
+                          <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
+                            {foodPreferenceOptions
+                              .filter(
+                                ({ requiresAllergy }) => {
+                                  return (
+                                    !requiresAllergy || hasFoodAllergies
+                                  )
+                                },
                               )
-                            }
-                            value={answers.foodPreference}
-                          >
-                            <option value="">Selecione...</option>
-                            <option value="sem-restricoes">
-                              Sem restrições
-                            </option>
-                            <option value="vegetariana">Vegetariana</option>
-                            <option value="vegana">Vegana</option>
-                            <option value="sem-gluten">Sem glúten</option>
-                            <option value="sem-lactose">Sem lactose</option>
-                            <option value="outra">Outra</option>
-                          </select>
-                        </label>
-                        <p className="mt-4 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-xs leading-relaxed text-slate-700">
+                              .map(({ value, label }) => {
+                                const isDisabled =
+                                  value === 'sem-restricoes'
+                                    ? hasFoodAllergies ||
+                                      hasOtherDietaryPreference
+                                    : hasNoDietaryRestrictions ||
+                                      (value === 'vegetariana' &&
+                                        hasVeganPreference) ||
+                                      (value === 'vegana' &&
+                                        hasVegetarianPreference)
+
+                                return (
+                                  <label
+                                    className={`inline-flex min-w-0 items-center gap-2 text-sm ${
+                                      isDisabled
+                                        ? 'cursor-not-allowed text-slate-400'
+                                        : 'cursor-pointer text-slate-700'
+                                    }`}
+                                    key={value}
+                                  >
+                                    <input
+                                      checked={answers.foodPreference.includes(
+                                        value,
+                                      )}
+                                      className="h-4 w-4 shrink-0 accent-teal-700 disabled:cursor-not-allowed"
+                                      disabled={isDisabled}
+                                      name="foodPreference"
+                                      onChange={(event) =>
+                                        updateFoodPreference(
+                                          value,
+                                          event.currentTarget.checked,
+                                        )
+                                      }
+                                      type="checkbox"
+                                    />
+                                    {label}
+                                  </label>
+                                )
+                              })}
+                          </div>
+                        </fieldset>
+                        <p className="mt-4 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-[11px] leading-relaxed text-slate-700">
                           <Info
                             className="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
                             aria-hidden="true"
@@ -663,32 +763,48 @@ function QuestionnairePage() {
                         </p>
                       </div>
 
-                      <label className="block text-sm font-semibold text-slate-800">
-                        Deixe a sua opinião (opcional)
-                        <textarea
-                          className="mt-2 min-h-24 w-full rounded-lg border border-slate-300 bg-white/90 px-3 py-2 text-sm font-normal text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
-                          name="goalDetails"
-                          onChange={(event) =>
-                            updateAnswer(
-                              'goalDetails',
-                              event.currentTarget.value,
-                            )
-                          }
-                          placeholder="Como gostaria de alcançar o seu objetivo?"
-                          value={answers.goalDetails}
-                        />
-                      </label>
+                      <div className="min-w-0">
+                        <label className="block text-sm font-semibold text-slate-800">
+                          <span className="flex items-center justify-between gap-2">
+                            <span>Deixe a sua opinião (opcional)</span>
+                            <span
+                              className="shrink-0 text-xs font-normal text-slate-500"
+                              id="goal-details-counter"
+                            >
+                              {answers.goalDetails.length}/250 caracteres
+                            </span>
+                          </span>
+                          <textarea
+                            aria-describedby="goal-details-counter"
+                            className="mt-2 block h-[120px] w-full resize-none overflow-y-auto rounded-lg border border-slate-300 bg-white/90 px-3 py-2 text-sm font-normal text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+                            maxLength={250}
+                            name="goalDetails"
+                            onChange={(event) =>
+                              updateAnswer(
+                                'goalDetails',
+                                event.currentTarget.value,
+                              )
+                            }
+                            placeholder="Como gostaria de alcançar o seu objetivo?"
+                            value={answers.goalDetails}
+                          />
+                        </label>
+                      </div>
+                      <button
+                        className="inline-flex h-11 shrink-0 self-end items-center justify-center gap-2 rounded-full bg-teal-700 px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:bg-slate-300"
+                        disabled={!canContinue}
+                        type="submit"
+                      >
+                        Pedir Avaliação
+                        <Check className="h-4 w-4" aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
                 )}
               </div>
 
-              <div
-                className={`mt-auto flex w-full flex-col gap-4 pt-5 sm:flex-row sm:items-center ${
-                  step === 2 ? 'sm:justify-end' : 'sm:justify-between'
-                }`}
-              >
-                {step !== 2 && (
+              {step !== 2 && (
+                <div className="mt-auto flex w-full flex-col gap-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
                   <p className="flex max-w-md items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-xs leading-relaxed text-slate-700">
                     <Info
                       className="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
@@ -698,20 +814,16 @@ function QuestionnairePage() {
                       ? 'Estes dados serão usados para calcular o seu IMC e personalizar o seu plano.'
                       : 'Estas informações ajudam a criar um plano seguro e eficaz.'}
                   </p>
-                )}
-                <button
-                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-end rounded-full bg-teal-700 px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:bg-slate-300"
-                  disabled={!canContinue}
-                  type="submit"
-                >
-                  {step === steps.length - 1 ? 'Pedir Avaliação' : 'Próximo'}
-                  {step === steps.length - 1 ? (
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                  ) : (
+                  <button
+                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-end rounded-full bg-teal-700 px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:bg-slate-300"
+                    disabled={!canContinue}
+                    type="submit"
+                  >
+                    Próximo
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
+                  </button>
+                </div>
+              )}
             </form>
           )}
         </div>
