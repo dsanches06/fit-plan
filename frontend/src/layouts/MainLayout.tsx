@@ -6,7 +6,7 @@ function MainLayout() {
   return (
     <div className="flex min-h-screen w-full flex-col bg-white">
       <Header />
-      <main className="w-full flex-1 px-6 py-6">
+      <main className="flex w-full flex-1 flex-col px-6 py-3">
         <Outlet />
       </main>
       <Footer />
