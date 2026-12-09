@@ -48,15 +48,23 @@ function SobrePage() {
           O seu parceiro para uma vida saudável
         </h1>
 
-        <p className="mt-4 max-w-2xl text-justify text-xs leading-relaxed text-slate-700 sm:text-sm">
-          A proposta do FitPlan AI é usar inteligência artificial da Groq para
-          organizar as suas respostas sobre dados corporais, atividade física,
-          saúde e objetivos. A partir delas, a aplicação poderá criar uma
-          avaliação corporal, um plano de treino, um plano alimentar ou uma
-          combinação dos dois, considerando também as suas preferências. Na
-          primeira versão, as respostas ficam guardadas no navegador, sem conta
-          ou base de dados.
-        </p>
+        <div className="mt-4 max-w-2xl space-y-3 text-xs leading-relaxed text-slate-700 sm:text-sm">
+          <p className="text-justify">
+            O FitPlan AI é uma aplicação que utiliza Inteligência Artificial
+            para criar planos personalizados de treino e alimentação, com base
+            nas suas informações, preferências e objetivos.
+          </p>
+          <p className="text-justify">
+            Através de três questionários simples, recolhemos informações sobre
+            os seus dados corporais, atividade física, saúde e objetivos,
+            permitindo gerar avaliações adaptadas às suas necessidades.
+          </p>
+          <p className="text-justify">
+            Com tecnologia Groq, os nossos agentes de IA organizam e analisam
+            as respostas para preparar planos personalizados, que pode
+            consultar e imprimir.
+          </p>
+        </div>
 
         <div className="mt-7 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
           {features.map(({ title, description, Icon }) => (
