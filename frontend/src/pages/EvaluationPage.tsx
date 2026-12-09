@@ -27,9 +27,11 @@ function EvaluationPage() {
     useState<EvaluationResult | null>(null)
   const [evaluationType, setEvaluationType] =
     useState<EvaluationType>('ambas')
+  const age = Number(answers.age)
   const height = Number(answers.height)
   const weight = Number(answers.weight)
-  const doesNotAttendGym = answers.gymFrequency === 'nunca'
+  const isSenior = age > 65
+  const doesNotPracticeSport = answers.practicesSport === 'nao'
   const canContinue =
     step === 0
       ? Boolean(
@@ -37,15 +39,20 @@ function EvaluationPage() {
             answers.sex &&
             answers.height &&
             answers.weight &&
-            Number(answers.age) >= 1 &&
-            Number(answers.age) <= 120 &&
-            height >= 50 &&
-            height <= 250 &&
-            weight >= 20 &&
-            weight <= 350,
+            age >= 18 &&
+            age <= 80 &&
+            Number.isInteger(age) &&
+            height >= 130 &&
+            height <= 230 &&
+            Number.isInteger(height) &&
+            weight >= 35 &&
+            weight <= 300 &&
+            Number.isInteger(weight),
         )
       : step === 1
-        ? doesNotAttendGym || Boolean(answers.weeklyFrequency)
+        ? doesNotPracticeSport ||
+          (answers.practicesSport === 'sim' &&
+            Boolean(answers.weeklyFrequency))
         : Boolean(answers.goal)
 
   useEffect(() => {
@@ -78,6 +85,9 @@ function EvaluationPage() {
     setAnswers((currentAnswers) => ({
       ...currentAnswers,
       [field]: value,
+      ...(field === 'practicesSport' && value === 'nao'
+        ? { weeklyFrequency: '' }
+        : {}),
     }))
   }
 
@@ -85,9 +95,6 @@ function EvaluationPage() {
     setAnswers((currentAnswers) => ({
       ...currentAnswers,
       gymFrequency: value,
-      ...(value === 'nunca'
-        ? { weeklyFrequency: '', trainingType: '', usesSupplements: '' }
-        : {}),
     }))
   }
 
@@ -99,7 +106,7 @@ function EvaluationPage() {
         : currentAnswers.healthConditions.filter(
             (currentCondition) => currentCondition !== condition,
           ),
-      ...(condition === 'Alergias'
+      ...(condition === 'Alergias' || condition === 'Diabetes'
         ? {
             foodPreference: currentAnswers.foodPreference.filter(
               (preference) => {
@@ -107,10 +114,9 @@ function EvaluationPage() {
                   return preference !== 'sem-restricoes'
                 }
 
-                return (
-                  preference !== 'sem-gluten' &&
-                  preference !== 'sem-lactose'
-                )
+                return condition !== 'Alergias' ||
+                  (preference !== 'sem-gluten' &&
+                    preference !== 'sem-lactose')
               },
             ),
           }
@@ -198,6 +204,7 @@ function EvaluationPage() {
       {isEvaluationModalOpen && (
         <EvaluationTypeModal
           evaluationType={evaluationType}
+          isSenior={isSenior}
           onChange={setEvaluationType}
           onProceed={handleProceed}
         />

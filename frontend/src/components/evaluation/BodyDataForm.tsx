@@ -18,9 +18,10 @@ function BodyDataForm({
       <label className="block text-sm font-semibold text-slate-800">
         Idade *
         <input
+          aria-describedby="age-restriction"
           className={fieldClassName}
-          max="120"
-          min="1"
+          max="80"
+          min="18"
           name="age"
           onChange={(event) =>
             onUpdateAnswer('age', event.currentTarget.value)
@@ -30,6 +31,12 @@ function BodyDataForm({
           type="number"
           value={answers.age}
         />
+        <span
+          className="mt-1 block text-[11px] font-normal text-slate-500"
+          id="age-restriction"
+        >
+          Apenas para adultos entre 18 e 80 anos.
+        </span>
       </label>
 
       <label className="block text-sm font-semibold text-slate-800">
@@ -51,9 +58,10 @@ function BodyDataForm({
       <label className="block text-sm font-semibold text-slate-800">
         Altura (cm) *
         <input
+          aria-describedby="height-restriction"
           className={fieldClassName}
-          max="250"
-          min="50"
+          max="230"
+          min="130"
           name="height"
           onChange={(event) =>
             onUpdateAnswer('height', event.currentTarget.value)
@@ -63,14 +71,21 @@ function BodyDataForm({
           type="number"
           value={answers.height}
         />
+        <span
+          className="mt-1 block text-[11px] font-normal text-slate-500"
+          id="height-restriction"
+        >
+          Altura permitida: 130 a 230 cm (1,30 a 2,30 m).
+        </span>
       </label>
 
       <label className="block text-sm font-semibold text-slate-800">
         Peso atual (kg) *
         <input
+          aria-describedby="weight-restriction"
           className={fieldClassName}
-          max="350"
-          min="20"
+          max="300"
+          min="35"
           name="weight"
           onChange={(event) =>
             onUpdateAnswer('weight', event.currentTarget.value)
@@ -80,6 +95,12 @@ function BodyDataForm({
           type="number"
           value={answers.weight}
         />
+        <span
+          className="mt-1 block text-[11px] font-normal text-slate-500"
+          id="weight-restriction"
+        >
+          Peso permitido: 35 a 300 kg.
+        </span>
       </label>
     </div>
   )

@@ -18,26 +18,26 @@ function PhysicalActivityForm({
   onUpdateGymFrequency,
   onUpdateHealthCondition,
 }: PhysicalActivityFormProps) {
-  const doesNotAttendGym = answers.gymFrequency === 'nunca'
+  const doesNotPracticeSport = answers.practicesSport === 'nao'
 
   return (
     <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
       <YesNoSelector
-        label="Pratica desporto?"
+        label="Pratica atividade física?"
         onChange={(value) => onUpdateAnswer('practicesSport', value)}
         value={answers.practicesSport}
       />
 
       <label className="block text-sm font-semibold text-slate-800">
-        Frequência semanal{doesNotAttendGym ? '' : ' *'}
+        Frequência semanal{doesNotPracticeSport ? '' : ' *'}
         <select
           className={`${fieldClassName} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
-          disabled={doesNotAttendGym}
+          disabled={doesNotPracticeSport}
           name="weeklyFrequency"
           onChange={(event) =>
             onUpdateAnswer('weeklyFrequency', event.currentTarget.value)
           }
-          required={!doesNotAttendGym}
+          required={!doesNotPracticeSport}
           value={answers.weeklyFrequency}
         >
           <option value="">Selecione...</option>
@@ -66,10 +66,9 @@ function PhysicalActivityForm({
       </label>
 
       <label className="block text-sm font-semibold text-slate-800">
-        Tipo de treino
+        Tipo de atividade
         <select
-          className={`${fieldClassName} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
-          disabled={doesNotAttendGym}
+          className={fieldClassName}
           name="trainingType"
           onChange={(event) =>
             onUpdateAnswer('trainingType', event.currentTarget.value)
@@ -80,6 +79,9 @@ function PhysicalActivityForm({
           <option value="musculacao">Musculação</option>
           <option value="cardio">Cardio</option>
           <option value="funcional">Treino funcional</option>
+          <option value="yoga">Yoga</option>
+          <option value="esteira">Esteira</option>
+          <option value="caminhada">Caminhada</option>
           <option value="outro">Outro</option>
         </select>
       </label>
@@ -114,7 +116,6 @@ function PhysicalActivityForm({
       <YesNoSelector
         label="Uso de suplementos?"
         onChange={(value) => onUpdateAnswer('usesSupplements', value)}
-        disabled={doesNotAttendGym}
         value={answers.usesSupplements}
       />
     </div>

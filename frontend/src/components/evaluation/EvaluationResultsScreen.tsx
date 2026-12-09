@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Dumbbell,
+  Footprints,
   Lightbulb,
   Printer,
 } from 'lucide-react'
@@ -33,6 +34,7 @@ function EvaluationResultsScreen({
   const height = Number(answers.height)
   const weight = Number(answers.weight)
   const bodyMassIndex = weight / (height / 100) ** 2
+  const isSenior = Number(answers.age) > 65
   const selectedGoal =
     goalOptions.find(({ value }) => value === answers.goal)?.label ?? '—'
   const selectedEvaluation =
@@ -41,7 +43,13 @@ function EvaluationResultsScreen({
   const sections = [
     { id: 'resumo' as const, label: 'Resumo', Icon: ClipboardList },
     ...(evaluationType !== 'alimentar'
-      ? [{ id: 'treino' as const, label: 'Plano de Treino', Icon: Dumbbell }]
+      ? [
+          {
+            id: 'treino' as const,
+            label: isSenior ? 'Plano de Atividade Física' : 'Plano de Treino',
+            Icon: isSenior ? Footprints : Dumbbell,
+          },
+        ]
       : []),
     ...(evaluationType !== 'corporal'
       ? [{ id: 'alimentar' as const, label: 'Plano Alimentar', Icon: Apple }]
@@ -109,6 +117,14 @@ function EvaluationResultsScreen({
                   </p>
                 </div>
               </div>
+
+              {isSenior && (
+                <p className="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+                  Para pessoas com mais de 65 anos, os valores de referência do
+                  IMC podem ser diferentes. Consulte um profissional de saúde
+                  para interpretar este resultado.
+                </p>
+              )}
 
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-2xl font-bold text-slate-900">

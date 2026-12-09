@@ -10,15 +10,31 @@ import type { EvaluationType } from '../../types/evaluation'
 
 type EvaluationTypeModalProps = {
   evaluationType: EvaluationType
+  isSenior: boolean
   onChange: (value: EvaluationType) => void
   onProceed: () => void
 }
 
 function EvaluationTypeModal({
   evaluationType,
+  isSenior,
   onChange,
   onProceed,
 }: EvaluationTypeModalProps) {
+  const options = evaluationOptions.map((option) => {
+    if (!isSenior || option.value === 'alimentar') {
+      return option
+    }
+
+    return {
+      ...option,
+      description:
+        option.value === 'corporal'
+          ? 'Plano de atividade leve (caminhada, esteira ou yoga)'
+          : 'Atividade física + alimentação',
+    }
+  })
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
       <div
@@ -38,12 +54,14 @@ function EvaluationTypeModal({
           Selecionar Tipo de Avaliação
         </h2>
         <p className="mt-1 text-center text-sm text-slate-600">
-          Escolha o tipo de avaliação que pretende receber:
+          {isSenior
+            ? 'A avaliação corporal pode focar atividades leves, como caminhada, esteira ou yoga.'
+            : 'Escolha o tipo de avaliação que pretende receber:'}
         </p>
 
         <fieldset className="mt-4 space-y-2">
           <legend className="sr-only">Tipo de avaliação</legend>
-          {evaluationOptions.map(({ value, label, description }) => {
+          {options.map(({ value, label, description }) => {
             const isSelected = evaluationType === value
 
             return (

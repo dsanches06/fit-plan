@@ -22,6 +22,7 @@ function GoalPreferencesForm({
   onUpdateFoodPreference,
 }: GoalPreferencesFormProps) {
   const hasFoodAllergies = answers.healthConditions.includes('Alergias')
+  const hasDiabetes = answers.healthConditions.includes('Diabetes')
   const hasNoDietaryRestrictions =
     answers.foodPreference.includes('sem-restricoes')
   const hasVegetarianPreference =
@@ -106,7 +107,9 @@ function GoalPreferencesForm({
                 .map(({ value, label }) => {
                   const isDisabled =
                     value === 'sem-restricoes'
-                      ? hasFoodAllergies || hasOtherDietaryPreference
+                      ? hasFoodAllergies ||
+                        hasDiabetes ||
+                        hasOtherDietaryPreference
                       : hasNoDietaryRestrictions ||
                         (value === 'vegetariana' && hasVeganPreference) ||
                         (value === 'vegana' && hasVegetarianPreference)
@@ -138,6 +141,12 @@ function GoalPreferencesForm({
                   )
                 })}
             </div>
+            {(hasFoodAllergies || hasDiabetes) && (
+              <p className="mt-2 text-[11px] leading-relaxed text-amber-800">
+                As condições de saúde indicadas serão consideradas; por isso,
+                “Sem restrições” não está disponível.
+              </p>
+            )}
           </fieldset>
           <p className="mt-4 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-[11px] leading-relaxed text-slate-700">
             <Info
