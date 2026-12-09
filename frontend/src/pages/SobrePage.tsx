@@ -31,7 +31,7 @@ const features = [
 
 function SobrePage() {
   return (
-    <section className="relative isolate flex min-h-[60vh] flex-1 flex-col justify-center overflow-hidden bg-gradient-to-br from-sky-50 via-white to-blue-50 px-7 py-7 sm:px-11 sm:py-8">
+    <section className="relative isolate flex min-h-[60vh] flex-1 flex-col justify-center overflow-hidden bg-gradient-to-br from-sky-50 via-white to-blue-50 py-7 pl-[42px] pr-4 sm:py-8 sm:pl-12 sm:pr-0">
       <img
         src={fitnessImage}
         alt=""
@@ -69,7 +69,7 @@ function SobrePage() {
         <div className="mt-7 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
           {features.map(({ title, description, Icon }) => (
             <article
-              className="flex items-center gap-3 rounded-xl bg-white/40 px-4 py-4 shadow-sm ring-1 ring-slate-200/70 backdrop-blur-sm sm:bg-white/85"
+              className="flex items-center gap-3 rounded-xl bg-white/40 px-4 py-4 shadow-sm ring-1 ring-slate-200/70 backdrop-blur-sm transition-[transform,border-color] duration-[160ms] hover:-translate-y-0.5 hover:border-teal-700/40 sm:bg-white/85"
               key={title}
             >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-900">

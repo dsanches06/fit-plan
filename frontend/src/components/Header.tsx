@@ -5,7 +5,7 @@ import navigationItems from './navigationItems'
 export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full bg-gradient-to-r from-emerald-950 via-teal-900 to-emerald-950 text-white">
-      <div className="flex h-14 w-full items-center justify-between px-2.5 sm:grid sm:grid-cols-3 sm:px-5">
+      <div className="mx-auto flex h-14 w-[calc(100%_-_2rem)] max-w-[1160px] items-center justify-between sm:grid sm:w-[calc(100%_-_3rem)] sm:grid-cols-3">
         <Link
           className="flex shrink-0 items-center gap-1.5 sm:justify-self-start sm:gap-2"
           to="/"
