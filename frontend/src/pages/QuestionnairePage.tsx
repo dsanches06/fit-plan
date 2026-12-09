@@ -5,6 +5,8 @@ import {
   Check,
   CheckCircle2,
   Dumbbell,
+  Flame,
+  Heart,
   Info,
   Target,
   UserRound,
@@ -12,6 +14,8 @@ import {
 import { Link } from 'react-router'
 import athleteImage from '../assets/atletico.png'
 import runnerImage from '../assets/corredora.png'
+import targetImage from '../assets/dardo_azul_cinzento.png'
+import targetTealImage from '../assets/dardo_azul_petroleo.png'
 
 const steps = [
   {
@@ -28,8 +32,8 @@ const steps = [
   },
   {
     label: 'Objetivos',
-    title: 'Os seus Objetivos',
-    description: 'Vamos perceber o que pretende alcançar.',
+    title: 'Objetivos e Preferências',
+    description: 'Qual é o seu principal objetivo?',
     Icon: Target,
   },
 ]
@@ -47,6 +51,7 @@ type Answers = {
   usesSupplements: string
   goal: string
   goalDetails: string
+  foodPreference: string
 }
 
 const initialAnswers: Answers = {
@@ -62,10 +67,35 @@ const initialAnswers: Answers = {
   usesSupplements: '',
   goal: '',
   goalDetails: '',
+  foodPreference: '',
 }
 
 const fieldClassName =
   'mt-2 h-11 w-full rounded-lg border border-slate-300 bg-white/90 px-3 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15'
+
+const goalOptions = [
+  {
+    value: 'emagrecer',
+    label: 'Emagrecer',
+    description: 'Perder peso de forma saudável',
+    Icon: Flame,
+    isFilled: true,
+  },
+  {
+    value: 'ganhar-massa',
+    label: 'Aumentar Massa Muscular',
+    description: 'Ganhar força e massa',
+    Icon: Dumbbell,
+    isFilled: false,
+  },
+  {
+    value: 'manter-peso',
+    label: 'Manter o Peso',
+    description: 'Equilibrar o peso atual',
+    Icon: Heart,
+    isFilled: true,
+  },
+]
 
 type YesNoValue = '' | 'sim' | 'nao'
 
@@ -73,11 +103,17 @@ type YesNoSelectorProps = {
   label: string
   value: string
   onChange: (value: Exclude<YesNoValue, ''>) => void
+  disabled?: boolean
 }
 
-function YesNoSelector({ label, value, onChange }: YesNoSelectorProps) {
+function YesNoSelector({
+  label,
+  value,
+  onChange,
+  disabled = false,
+}: YesNoSelectorProps) {
   const buttonClassName =
-    'h-9 min-w-16 rounded-md border px-4 text-sm font-semibold transition-colors'
+    'h-9 min-w-16 rounded-md border px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400'
 
   return (
     <fieldset className="min-w-0">
@@ -91,6 +127,7 @@ function YesNoSelector({ label, value, onChange }: YesNoSelectorProps) {
               : 'border-slate-300 bg-white/90 text-slate-800 hover:border-emerald-600'
           }`}
           onClick={() => onChange('sim')}
+          disabled={disabled}
           type="button"
         >
           Sim
@@ -103,6 +140,7 @@ function YesNoSelector({ label, value, onChange }: YesNoSelectorProps) {
               : 'border-slate-300 bg-white/90 text-slate-800 hover:border-emerald-600'
           }`}
           onClick={() => onChange('nao')}
+          disabled={disabled}
           type="button"
         >
           Não
@@ -119,6 +157,7 @@ function QuestionnairePage() {
   const currentStep = steps[step]
   const height = Number(answers.height)
   const weight = Number(answers.weight)
+  const doesNotAttendGym = answers.gymFrequency === 'nunca'
   const canContinue =
     step === 0
       ? Boolean(
@@ -134,7 +173,7 @@ function QuestionnairePage() {
             weight <= 350,
         )
       : step === 1
-        ? Boolean(answers.weeklyFrequency)
+          ? doesNotAttendGym || Boolean(answers.weeklyFrequency)
         : Boolean(answers.goal)
   const questionnaireImage = step === 1 ? runnerImage : athleteImage
   const questionnaireImageClassName =
@@ -145,6 +184,16 @@ function QuestionnairePage() {
     setAnswers((currentAnswers) => ({
       ...currentAnswers,
       [field]: value,
+    }))
+  }
+
+  function updateGymFrequency(value: string) {
+    setAnswers((currentAnswers) => ({
+      ...currentAnswers,
+      gymFrequency: value,
+      ...(value === 'nunca'
+        ? { weeklyFrequency: '', trainingType: '', usesSupplements: '' }
+        : {}),
     }))
   }
 
@@ -189,7 +238,11 @@ function QuestionnairePage() {
         </Link>
       </div>
 
-      <section className="relative hidden min-h-[68vh] flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 shadow-lg lg:inline-flex">
+      <section
+        className={`relative hidden ${
+          step === 2 ? 'min-h-[62vh]' : 'min-h-[68vh]'
+        } flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 shadow-lg lg:inline-flex`}
+      >
         <ol
           className="flex w-full border-b border-slate-200/80 bg-white/45 px-8 py-6 sm:px-12"
           aria-label="Etapas do questionário"
@@ -258,12 +311,21 @@ function QuestionnairePage() {
         </div>
 
         <div className="relative flex flex-1 items-stretch px-8 py-6 sm:px-12">
-          <img
-            src={questionnaireImage}
-            alt=""
-            aria-hidden="true"
-            className={questionnaireImageClassName}
-          />
+          {step < 2 ? (
+            <img
+              src={questionnaireImage}
+              alt=""
+              aria-hidden="true"
+              className={questionnaireImageClassName}
+            />
+          ) : (
+            <img
+              src={targetImage}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute right-6 top-1 z-0 hidden h-56 w-56 object-contain opacity-70 lg:block"
+            />
+          )}
 
           {isComplete ? (
             <div className="relative z-10 mx-auto w-full max-w-2xl self-center rounded-2xl border border-emerald-200 bg-white/85 p-8 text-center shadow-sm">
@@ -290,10 +352,24 @@ function QuestionnairePage() {
               className="relative z-10 flex w-full flex-col"
               onSubmit={handleSubmit}
             >
-              <div className="max-w-[760px]">
+              <div
+                className={step === 2 ? 'max-w-[850px]' : 'max-w-[760px]'}
+              >
                 <div className="mb-6 flex items-center gap-4">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-800">
-                    <currentStep.Icon className="h-7 w-7" aria-hidden="true" />
+                    {step === 2 ? (
+                      <img
+                        src={targetTealImage}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-12 w-12 object-contain"
+                      />
+                    ) : (
+                      <currentStep.Icon
+                        className="h-7 w-7"
+                        aria-hidden="true"
+                      />
+                    )}
                   </span>
                   <div>
                     <h1 className="text-xl font-bold text-slate-900">
@@ -391,9 +467,10 @@ function QuestionnairePage() {
                     />
 
                     <label className="block text-sm font-semibold text-slate-800">
-                      Frequência semanal *
+                      Frequência semanal{doesNotAttendGym ? '' : ' *'}
                       <select
-                        className={fieldClassName}
+                        className={`${fieldClassName} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
+                        disabled={doesNotAttendGym}
                         name="weeklyFrequency"
                         onChange={(event) =>
                           updateAnswer(
@@ -401,7 +478,7 @@ function QuestionnairePage() {
                             event.currentTarget.value,
                           )
                         }
-                        required
+                        required={!doesNotAttendGym}
                         value={answers.weeklyFrequency}
                       >
                         <option value="">Selecione...</option>
@@ -419,7 +496,7 @@ function QuestionnairePage() {
                         className={fieldClassName}
                         name="gymFrequency"
                         onChange={(event) =>
-                          updateAnswer('gymFrequency', event.currentTarget.value)
+                          updateGymFrequency(event.currentTarget.value)
                         }
                         value={answers.gymFrequency}
                       >
@@ -434,7 +511,8 @@ function QuestionnairePage() {
                     <label className="block text-sm font-semibold text-slate-800">
                       Tipo de treino
                       <select
-                        className={fieldClassName}
+                        className={`${fieldClassName} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
+                        disabled={doesNotAttendGym}
                         name="trainingType"
                         onChange={(event) =>
                           updateAnswer('trainingType', event.currentTarget.value)
@@ -483,6 +561,7 @@ function QuestionnairePage() {
                       onChange={(value) =>
                         updateAnswer('usesSupplements', value)
                       }
+                      disabled={doesNotAttendGym}
                       value={answers.usesSupplements}
                     />
                   </div>
@@ -490,65 +569,142 @@ function QuestionnairePage() {
 
                 {step === 2 && (
                   <div className="grid gap-5">
-                    <label className="block text-sm font-semibold text-slate-800">
-                      Objetivo principal *
-                      <select
-                        className={fieldClassName}
-                        name="goal"
-                        onChange={(event) =>
-                          updateAnswer('goal', event.currentTarget.value)
-                        }
-                        required
-                        value={answers.goal}
-                      >
-                        <option value="">Selecione...</option>
-                        <option value="perder-peso">Perder peso</option>
-                        <option value="ganhar-massa">
-                          Ganhar massa muscular
-                        </option>
-                        <option value="condicionamento">
-                          Melhorar o condicionamento físico
-                        </option>
-                        <option value="manter-saude">
-                          Manter a saúde e o bem-estar
-                        </option>
-                      </select>
-                    </label>
+                    <fieldset className="min-w-0">
+                      <legend className="sr-only">
+                        Qual é o seu principal objetivo? *
+                      </legend>
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        {goalOptions.map(
+                          ({ value, label, description, Icon, isFilled }) => {
+                            const isSelected = answers.goal === value
 
-                    <label className="block text-sm font-semibold text-slate-800">
-                      O que gostaria de alcançar?
-                      <textarea
-                        className="mt-2 min-h-24 w-full rounded-lg border border-slate-300 bg-white/90 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
-                        name="goalDetails"
-                        onChange={(event) =>
-                          updateAnswer('goalDetails', event.currentTarget.value)
-                        }
-                        placeholder="Partilhe outros objetivos ou preferências (opcional)"
-                        value={answers.goalDetails}
-                      />
-                    </label>
+                            return (
+                              <label
+                                className={`relative flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border px-3 py-4 text-center transition focus-within:ring-2 focus-within:ring-teal-700/40 ${
+                                  isSelected
+                                    ? 'border-emerald-500 bg-emerald-50/90 shadow-sm'
+                                    : 'border-slate-200 bg-white/80 hover:border-teal-500 hover:bg-white'
+                                }`}
+                                key={value}
+                              >
+                                <input
+                                  checked={isSelected}
+                                  className="sr-only"
+                                  name="goal"
+                                  onChange={(event) =>
+                                    updateAnswer(
+                                      'goal',
+                                      event.currentTarget.value,
+                                    )
+                                  }
+                                  required
+                                  type="radio"
+                                  value={value}
+                                />
+                                <Icon
+                                  aria-hidden="true"
+                                  className="mb-2 h-6 w-6 text-slate-900"
+                                  fill={isFilled ? 'currentColor' : 'none'}
+                                />
+                                <span className="text-xs font-bold leading-tight text-slate-900">
+                                  {label}
+                                </span>
+                                <span className="mt-1 text-xs leading-tight text-slate-700">
+                                  {description}
+                                </span>
+                                {isSelected && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-white"
+                                  >
+                                    <Check className="h-3 w-3" />
+                                  </span>
+                                )}
+                              </label>
+                            )
+                          },
+                        )}
+                      </div>
+                    </fieldset>
+
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <div>
+                        <label className="block text-sm font-semibold text-slate-800">
+                          Preferências Alimentares
+                          <select
+                            className={fieldClassName}
+                            name="foodPreference"
+                            onChange={(event) =>
+                              updateAnswer(
+                                'foodPreference',
+                                event.currentTarget.value,
+                              )
+                            }
+                            value={answers.foodPreference}
+                          >
+                            <option value="">Selecione...</option>
+                            <option value="sem-restricoes">
+                              Sem restrições
+                            </option>
+                            <option value="vegetariana">Vegetariana</option>
+                            <option value="vegana">Vegana</option>
+                            <option value="sem-gluten">Sem glúten</option>
+                            <option value="sem-lactose">Sem lactose</option>
+                            <option value="outra">Outra</option>
+                          </select>
+                        </label>
+                        <p className="mt-4 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-xs leading-relaxed text-slate-700">
+                          <Info
+                            className="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
+                            aria-hidden="true"
+                          />
+                          Estas preferências ajudam a personalizar ainda mais o
+                          seu plano.
+                        </p>
+                      </div>
+
+                      <label className="block text-sm font-semibold text-slate-800">
+                        Deixe a sua opinião (opcional)
+                        <textarea
+                          className="mt-2 min-h-24 w-full rounded-lg border border-slate-300 bg-white/90 px-3 py-2 text-sm font-normal text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+                          name="goalDetails"
+                          onChange={(event) =>
+                            updateAnswer(
+                              'goalDetails',
+                              event.currentTarget.value,
+                            )
+                          }
+                          placeholder="Como gostaria de alcançar o seu objetivo?"
+                          value={answers.goalDetails}
+                        />
+                      </label>
+                    </div>
                   </div>
                 )}
               </div>
 
-              <div className="mt-auto flex w-full flex-col gap-4 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                <p className="flex max-w-md items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-xs leading-relaxed text-slate-700">
-                  <Info
-                    className="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
-                    aria-hidden="true"
-                  />
-                  {step === 0
-                    ? 'Estes dados serão usados para calcular o seu IMC e personalizar o seu plano.'
-                    : step === 1
-                      ? 'Estas informações ajudam a criar um plano seguro e eficaz.'
-                      : 'As respostas são usadas para personalizar a sua avaliação.'}
-                </p>
+              <div
+                className={`mt-auto flex w-full flex-col gap-4 pt-5 sm:flex-row sm:items-center ${
+                  step === 2 ? 'sm:justify-end' : 'sm:justify-between'
+                }`}
+              >
+                {step !== 2 && (
+                  <p className="flex max-w-md items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-xs leading-relaxed text-slate-700">
+                    <Info
+                      className="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
+                      aria-hidden="true"
+                    />
+                    {step === 0
+                      ? 'Estes dados serão usados para calcular o seu IMC e personalizar o seu plano.'
+                      : 'Estas informações ajudam a criar um plano seguro e eficaz.'}
+                  </p>
+                )}
                 <button
                   className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-end rounded-full bg-teal-700 px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:bg-slate-300"
                   disabled={!canContinue}
                   type="submit"
                 >
-                  {step === steps.length - 1 ? 'Concluir' : 'Próximo'}
+                  {step === steps.length - 1 ? 'Pedir Avaliação' : 'Próximo'}
                   {step === steps.length - 1 ? (
                     <Check className="h-4 w-4" aria-hidden="true" />
                   ) : (
