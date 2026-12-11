@@ -50,11 +50,12 @@ function PhysicalActivityForm({
       </label>
 
       <label className="block text-sm font-semibold text-slate-800">
-        Frequência de ginásio
+        Frequência de ginásio *
         <select
           className={fieldClassName}
           name="gymFrequency"
           onChange={(event) => onUpdateGymFrequency(event.currentTarget.value)}
+          required
           value={answers.gymFrequency}
         >
           <option value="">Selecione...</option>
@@ -114,6 +115,7 @@ function PhysicalActivityForm({
       </fieldset>
 
       <YesNoSelector
+        inline
         label="Uso de suplementos?"
         onChange={(value) => onUpdateAnswer('usesSupplements', value)}
         value={answers.usesSupplements}

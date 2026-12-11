@@ -12,6 +12,7 @@ type EvaluationTypeModalProps = {
   evaluationType: EvaluationType
   isSenior: boolean
   onChange: (value: EvaluationType) => void
+  onCancel: () => void
   onProceed: () => void
 }
 
@@ -19,6 +20,7 @@ function EvaluationTypeModal({
   evaluationType,
   isSenior,
   onChange,
+  onCancel,
   onProceed,
 }: EvaluationTypeModalProps) {
   const options = evaluationOptions.map((option) => {
@@ -118,9 +120,16 @@ function EvaluationTypeModal({
           })}
         </fieldset>
 
-        <div className="mt-5 flex">
+        <div className="mt-5 grid grid-cols-2 gap-3">
           <button
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal-700 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800"
+            className="inline-flex h-11 items-center justify-center rounded-full border border-teal-700 bg-white text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50"
+            onClick={onCancel}
+            type="button"
+          >
+            Cancelar
+          </button>
+          <button
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-teal-700 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800"
             onClick={onProceed}
             type="button"
           >

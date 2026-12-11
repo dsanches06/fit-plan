@@ -2,10 +2,12 @@ import { Brain, Check } from 'lucide-react'
 
 type EvaluationPreparationScreenProps = {
   hasError: boolean
+  redirectSeconds: number
 }
 
 function EvaluationPreparationScreen({
   hasError,
+  redirectSeconds,
 }: EvaluationPreparationScreenProps) {
   return (
     <div className="relative flex min-h-[60vh] flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 p-6 shadow-md sm:p-10">
@@ -15,8 +17,8 @@ function EvaluationPreparationScreen({
           role="alert"
         >
           <strong className="font-semibold">IA indisponível.</strong>{' '}
-          A avaliação não foi concluída. Vai regressar à página inicial em 5
-          segundos.
+          A avaliação não foi concluída. Vai regressar à página inicial em{' '}
+          {redirectSeconds} segundos.
         </div>
       )}
       <div
@@ -36,13 +38,9 @@ function EvaluationPreparationScreen({
         <h1 className="mt-4 text-2xl font-bold text-slate-900">
           A sua avaliação está a ser preparada...
         </h1>
-        <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-700">
+        <p className="mx-auto mt-2 max-w-2xl text-justify text-sm leading-relaxed text-slate-700">
           Os nossos agentes de IA vão analisar as suas respostas e preparar o
           seu plano personalizado.
-        </p>
-        <p className="mx-auto mt-2 max-w-2xl text-xs leading-relaxed text-slate-500">
-          Pré-visualização do fluxo: a análise real será ativada quando a API
-          estiver ligada.
         </p>
         <ol
           className="mx-auto mt-8 flex w-full max-w-2xl"

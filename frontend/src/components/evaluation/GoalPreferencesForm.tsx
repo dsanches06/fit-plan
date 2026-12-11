@@ -11,6 +11,7 @@ import type {
 type GoalPreferencesFormProps = {
   answers: Answers
   canContinue: boolean
+  onBack: () => void
   onUpdateAnswer: AnswerChangeHandler
   onUpdateFoodPreference: (preference: string, checked: boolean) => void
 }
@@ -18,6 +19,7 @@ type GoalPreferencesFormProps = {
 function GoalPreferencesForm({
   answers,
   canContinue,
+  onBack,
   onUpdateAnswer,
   onUpdateFoodPreference,
 }: GoalPreferencesFormProps) {
@@ -31,7 +33,6 @@ function GoalPreferencesForm({
   const hasOtherDietaryPreference = answers.foodPreference.some(
     (preference) => preference !== 'sem-restricoes',
   )
-
   return (
     <div className="grid gap-5">
       <fieldset className="min-w-0 max-w-[860px]">
@@ -45,7 +46,7 @@ function GoalPreferencesForm({
 
               return (
                 <label
-                  className={`relative flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border px-3 py-4 text-center transition focus-within:ring-2 focus-within:ring-teal-700/40 ${
+                  className={`relative grid min-h-[72px] cursor-pointer grid-cols-[24px_1fr] items-center gap-[20px] rounded-xl border px-3 py-3 text-left transition focus-within:ring-2 focus-within:ring-teal-700/40 sm:flex sm:min-h-28 sm:flex-col sm:justify-center sm:px-3 sm:py-4 sm:text-center ${
                     isSelected
                       ? 'border-emerald-500 bg-emerald-50/90 shadow-sm'
                       : 'border-slate-200 bg-white/80 hover:border-teal-500 hover:bg-white'
@@ -65,19 +66,21 @@ function GoalPreferencesForm({
                   />
                   <Icon
                     aria-hidden="true"
-                    className="mb-2 h-6 w-6 text-slate-900"
+                    className="h-6 w-6 shrink-0 justify-self-center text-slate-900 sm:mb-2"
                     fill={isFilled ? 'currentColor' : 'none'}
                   />
-                  <span className="text-xs font-bold leading-tight text-slate-900">
-                    {label}
-                  </span>
-                  <span className="mt-1 text-xs leading-tight text-slate-700">
-                    {description}
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold leading-tight text-slate-900">
+                      {label}
+                    </span>
+                    <span className="mt-1 block text-xs leading-tight text-slate-700">
+                      {description}
+                    </span>
                   </span>
                   {isSelected && (
                     <span
                       aria-hidden="true"
-                      className="absolute right-2 top-2 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-white"
+                      className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm"
                     >
                       <Check className="h-3 w-3" />
                     </span>
@@ -89,11 +92,11 @@ function GoalPreferencesForm({
         </div>
       </fieldset>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-x-6">
+      <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-x-6 lg:grid">
         <div className="min-w-0">
           <fieldset>
             <legend className="text-sm font-semibold text-slate-800">
-              Preferências Alimentares
+              Preferências Alimentares *
             </legend>
             <p className="mt-1 text-[11px] text-slate-600">
               Escolha uma dieta e combine com restrições, se aplicável.
@@ -189,6 +192,107 @@ function GoalPreferencesForm({
           Pedir Avaliação
           <Check className="h-4 w-4" aria-hidden="true" />
         </button>
+      </div>
+
+      <div className="grid gap-4 lg:hidden">
+        <fieldset>
+          <legend className="text-sm font-semibold text-slate-800">
+            Preferências Alimentares *
+          </legend>
+          <p className="mt-1 text-[11px] text-slate-600">
+            Escolha uma dieta e combine com restrições, se aplicável.
+          </p>
+          <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
+            {foodPreferenceOptions
+              .filter(
+                ({ requiresAllergy }) =>
+                  !requiresAllergy || hasFoodAllergies,
+              )
+              .map(({ value, label }) => {
+                const isDisabled =
+                  value === 'sem-restricoes'
+                    ? hasFoodAllergies ||
+                      hasDiabetes ||
+                      hasOtherDietaryPreference
+                    : hasNoDietaryRestrictions ||
+                      (value === 'vegetariana' && hasVeganPreference) ||
+                      (value === 'vegana' && hasVegetarianPreference)
+
+                return (
+                  <label
+                    className={`inline-flex min-w-0 items-center gap-2 text-sm ${
+                      isDisabled
+                        ? 'cursor-not-allowed text-slate-400'
+                        : 'cursor-pointer text-slate-700'
+                    }`}
+                    key={value}
+                  >
+                    <input
+                      checked={answers.foodPreference.includes(value)}
+                      className="h-4 w-4 shrink-0 accent-teal-700 disabled:cursor-not-allowed"
+                      disabled={isDisabled}
+                      name="foodPreference"
+                      onChange={(event) =>
+                        onUpdateFoodPreference(
+                          value,
+                          event.currentTarget.checked,
+                        )
+                      }
+                      type="checkbox"
+                    />
+                    {label}
+                  </label>
+                )
+              })}
+          </div>
+          {(hasFoodAllergies || hasDiabetes) && (
+            <p className="mt-2 text-[11px] leading-relaxed text-amber-800">
+              As condições de saúde indicadas serão consideradas; por isso,
+              “Sem restrições” não está disponível.
+            </p>
+          )}
+        </fieldset>
+
+        <label className="block text-sm font-semibold text-slate-800">
+          <span className="flex items-center justify-between gap-2">
+            <span>Deixe a sua opinião (opcional)</span>
+            <span
+              className="shrink-0 text-xs font-normal text-slate-500"
+              id="mobile-goal-details-counter"
+            >
+              {answers.goalDetails.length}/250 caracteres
+            </span>
+          </span>
+          <textarea
+            aria-describedby="mobile-goal-details-counter"
+            className="mt-2 block h-[92px] w-full resize-none overflow-y-auto rounded-lg border border-slate-300 bg-white/90 px-3 py-2 text-sm font-normal text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+            maxLength={250}
+            name="goalDetails"
+            onChange={(event) =>
+              onUpdateAnswer('goalDetails', event.currentTarget.value)
+            }
+            placeholder="Como gostaria de alcançar o seu objetivo?"
+            value={answers.goalDetails}
+          />
+        </label>
+
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            className="inline-flex h-11 items-center justify-center rounded-full border border-teal-700 bg-white px-4 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50"
+            onClick={onBack}
+            type="button"
+          >
+            Anterior
+          </button>
+          <button
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-teal-700 px-4 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
+            disabled={!canContinue}
+            type="submit"
+          >
+            Seguinte
+            <Check className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   )

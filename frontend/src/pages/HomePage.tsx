@@ -45,16 +45,15 @@ function HomePage() {
           </p>
 
           <div className="mt-6 flex w-full flex-nowrap items-center justify-between gap-4 sm:w-auto sm:justify-start sm:gap-3 max-[390px]:gap-2">
-            <button
+            <Link
               aria-label="Começar avaliação"
-              className="inline-flex h-11 shrink-0 cursor-not-allowed items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-700 px-3 text-xs font-semibold text-white opacity-80 shadow-md sm:h-auto sm:gap-2 sm:px-5 sm:py-3 sm:text-sm max-[390px]:h-10 max-[390px]:gap-1 max-[390px]:px-2 max-[390px]:text-[10px] lg:hidden"
-              disabled
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-700 px-3 text-xs font-semibold text-white shadow-md transition-colors hover:bg-emerald-800 sm:h-auto sm:gap-2 sm:px-5 sm:py-3 sm:text-sm max-[390px]:h-10 max-[390px]:gap-1 max-[390px]:px-2 max-[390px]:text-[10px] lg:hidden"
               title="Começar avaliação"
-              type="button"
+              to="/questionario"
             >
               <CirclePlay className="h-4 w-4 shrink-0 sm:h-[18px] sm:w-[18px]" aria-hidden="true" />
               <span>Começar avaliação</span>
-            </button>
+            </Link>
             <Link
               aria-label="Começar avaliação"
               className="hidden h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-emerald-800 lg:inline-flex"
@@ -84,7 +83,7 @@ function HomePage() {
             key={label}
             title={label}
           >
-            <Icon className="h-5 w-5 shrink-0 text-emerald-700 sm:h-4 sm:w-4" aria-hidden="true" />
+            <Icon className="h-7 w-7 shrink-0 text-emerald-700 sm:h-4 sm:w-4" aria-hidden="true" />
             <span className="sr-only sm:hidden">{label}</span>
             <span className="hidden sm:inline">{label}</span>
           </div>

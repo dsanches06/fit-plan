@@ -40,6 +40,18 @@ function EvaluationResultsScreen({
   const selectedEvaluation =
     evaluationOptions.find(({ value }) => value === evaluationType)?.label ??
     '—'
+  const selectedEvaluationDescription =
+    evaluationOptions.find(({ value }) => value === evaluationType)
+      ?.description ?? '—'
+  const bodyMassIndexStatus = !Number.isFinite(bodyMassIndex)
+    ? '—'
+    : bodyMassIndex < 18.5
+      ? 'Abaixo do peso'
+      : bodyMassIndex <= 24.9
+        ? 'Peso saudável'
+        : bodyMassIndex <= 29.9
+          ? 'Excesso de peso'
+          : 'Obesidade'
   const sections = [
     { id: 'resumo' as const, label: 'Resumo', Icon: ClipboardList },
     ...(evaluationType !== 'alimentar'
@@ -71,7 +83,61 @@ function EvaluationResultsScreen({
 
   return (
     <section className="flex min-h-[60vh] flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
-      <div className="flex min-h-0 flex-1">
+      <div className="flex flex-1 flex-col px-4 py-6 lg:hidden">
+        <div className="text-center" role="status">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white">
+            <CheckCircle2 className="h-10 w-10" aria-hidden="true" />
+          </div>
+          <h1 className="mt-4 text-xl font-bold leading-tight text-slate-900">
+            Avaliação concluída
+            <br />
+            com sucesso!
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">
+            Aqui está o seu plano personalizado.
+          </p>
+        </div>
+
+        <h2 className="mt-6 text-base font-bold text-slate-900">
+          Resumo da sua Avaliação
+        </h2>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          <article className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
+            <p className="text-xs font-medium text-slate-600">IMC</p>
+            <p className="mt-1 text-xl font-bold text-emerald-700">
+              {Number.isFinite(bodyMassIndex)
+                ? bodyMassIndex.toFixed(1)
+                : '—'}
+            </p>
+            <p className="mt-1 text-[10px] font-medium text-emerald-700">
+              {bodyMassIndexStatus}
+            </p>
+          </article>
+          <article className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
+            <p className="text-xs font-medium text-slate-600">Objetivo</p>
+            <p className="mt-1 text-xs font-bold leading-tight text-slate-900">
+              {selectedGoal}
+            </p>
+          </article>
+          <article className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
+            <p className="text-xs font-medium text-slate-600">Plano</p>
+            <p className="mt-1 text-xs font-bold leading-tight text-slate-900">
+              {selectedEvaluationDescription}
+            </p>
+          </article>
+        </div>
+
+        <button
+          className="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal-700 px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800"
+          onClick={() => window.print()}
+          type="button"
+        >
+          <Printer className="h-4 w-4" aria-hidden="true" />
+          Imprimir Relatório
+        </button>
+      </div>
+
+      <div className="hidden min-h-0 flex-1 lg:flex">
         <aside className="w-44 shrink-0 border-r border-slate-200 bg-slate-50 p-3 sm:w-52 sm:p-4">
           <nav aria-label="Secções do resultado" className="space-y-1">
             {sections.map(({ id, label, Icon }) => {

@@ -23,6 +23,9 @@ function EvaluationPage() {
   const [isEvaluationModalOpen, setIsEvaluationModalOpen] = useState(false)
   const [isPreparing, setIsPreparing] = useState(false)
   const [hasEvaluationError, setHasEvaluationError] = useState(false)
+  const [redirectSeconds, setRedirectSeconds] = useState(
+    ERROR_REDIRECT_DELAY_MS / 1000,
+  )
   const [evaluationResult, setEvaluationResult] =
     useState<EvaluationResult | null>(null)
   const [evaluationType, setEvaluationType] =
@@ -50,20 +53,21 @@ function EvaluationPage() {
             Number.isInteger(weight),
         )
       : step === 1
-        ? doesNotPracticeSport ||
-          (answers.practicesSport === 'sim' &&
-            Boolean(answers.weeklyFrequency))
-        : Boolean(answers.goal)
+        ? Boolean(answers.gymFrequency) &&
+          (doesNotPracticeSport ||
+            (answers.practicesSport === 'sim' &&
+              Boolean(answers.weeklyFrequency)))
+        : Boolean(answers.goal && answers.foodPreference.length)
 
   useEffect(() => {
     if (!isPreparing || hasEvaluationError || evaluationResult) {
       return
     }
 
-    const timeoutId = window.setTimeout(
-      () => setHasEvaluationError(true),
-      PREVIEW_FAILURE_DELAY_MS,
-    )
+    const timeoutId = window.setTimeout(() => {
+      setRedirectSeconds(ERROR_REDIRECT_DELAY_MS / 1000)
+      setHasEvaluationError(true)
+    }, PREVIEW_FAILURE_DELAY_MS)
 
     return () => window.clearTimeout(timeoutId)
   }, [evaluationResult, hasEvaluationError, isPreparing])
@@ -73,12 +77,18 @@ function EvaluationPage() {
       return
     }
 
-    const timeoutId = window.setTimeout(
-      () => navigate('/'),
-      ERROR_REDIRECT_DELAY_MS,
-    )
+    const intervalId = window.setInterval(() => {
+      setRedirectSeconds((currentSeconds) =>
+        currentSeconds > 1 ? currentSeconds - 1 : 0,
+      )
+    }, 1000)
 
-    return () => window.clearTimeout(timeoutId)
+    const timeoutId = window.setTimeout(() => navigate('/'), ERROR_REDIRECT_DELAY_MS)
+
+    return () => {
+      window.clearInterval(intervalId)
+      window.clearTimeout(timeoutId)
+    }
   }, [hasEvaluationError, navigate])
 
   const updateAnswer: AnswerChangeHandler = (field, value) => {
@@ -185,7 +195,12 @@ function EvaluationPage() {
   }
 
   if (isPreparing) {
-    return <EvaluationPreparationScreen hasError={hasEvaluationError} />
+    return (
+      <EvaluationPreparationScreen
+        hasError={hasEvaluationError}
+        redirectSeconds={redirectSeconds}
+      />
+    )
   }
 
   return (
@@ -205,6 +220,7 @@ function EvaluationPage() {
         <EvaluationTypeModal
           evaluationType={evaluationType}
           isSenior={isSenior}
+          onCancel={() => setIsEvaluationModalOpen(false)}
           onChange={setEvaluationType}
           onProceed={handleProceed}
         />
