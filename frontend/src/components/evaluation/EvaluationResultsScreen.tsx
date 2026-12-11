@@ -12,6 +12,9 @@ import {
   evaluationOptions,
   goalOptions,
 } from '../../types/evaluation.constants'
+import alimentarPlanImage from '../../assets/plano_alimentar.png'
+import combinedPlanImage from '../../assets/plano_alimentar_corporal.png'
+import corporalPlanImage from '../../assets/plano_corporal.png'
 import type {
   Answers,
   EvaluationResult,
@@ -43,6 +46,18 @@ function EvaluationResultsScreen({
   const selectedEvaluationDescription =
     evaluationOptions.find(({ value }) => value === evaluationType)
       ?.description ?? '—'
+  const summaryImage =
+    evaluationType === 'corporal'
+      ? corporalPlanImage
+      : evaluationType === 'alimentar'
+        ? alimentarPlanImage
+        : combinedPlanImage
+  const summaryImageAlt =
+    evaluationType === 'corporal'
+      ? 'Plano corporal'
+      : evaluationType === 'alimentar'
+        ? 'Plano alimentar'
+        : 'Plano alimentar e corporal'
   const bodyMassIndexStatus = !Number.isFinite(bodyMassIndex)
     ? '—'
     : bodyMassIndex < 18.5
@@ -209,31 +224,38 @@ function EvaluationResultsScreen({
                 Os seus dados e o plano personalizado gerado para si.
               </p>
 
-              <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <p className="text-sm font-medium text-slate-500">IMC</p>
-                  <p className="mt-1 text-2xl font-bold text-slate-900">
-                    {Number.isFinite(bodyMassIndex)
-                      ? bodyMassIndex.toFixed(1)
-                      : '—'}
-                  </p>
-                </article>
-                <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <p className="text-sm font-medium text-slate-500">
-                    Objetivo
-                  </p>
-                  <p className="mt-1 text-lg font-bold text-slate-900">
-                    {selectedGoal}
-                  </p>
-                </article>
-                <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <p className="text-sm font-medium text-slate-500">
-                    Tipo de avaliação
-                  </p>
-                  <p className="mt-1 text-lg font-bold text-slate-900">
-                    {selectedEvaluation}
-                  </p>
-                </article>
+              <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <p className="text-sm font-medium text-slate-500">IMC</p>
+                    <p className="mt-1 text-2xl font-bold text-slate-900">
+                      {Number.isFinite(bodyMassIndex)
+                        ? bodyMassIndex.toFixed(1)
+                        : '—'}
+                    </p>
+                  </article>
+                  <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <p className="text-sm font-medium text-slate-500">
+                      Objetivo
+                    </p>
+                    <p className="mt-1 text-lg font-bold text-slate-900">
+                      {selectedGoal}
+                    </p>
+                  </article>
+                  <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <p className="text-sm font-medium text-slate-500">
+                      Tipo de avaliação
+                    </p>
+                    <p className="mt-1 text-lg font-bold text-slate-900">
+                      {selectedEvaluation}
+                    </p>
+                  </article>
+                </div>
+                <img
+                  alt={summaryImageAlt}
+                  className="h-full min-h-40 w-full rounded-xl object-contain"
+                  src={summaryImage}
+                />
               </div>
             </div>
           ) : (
