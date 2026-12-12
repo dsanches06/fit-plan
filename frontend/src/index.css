@@ -24,3 +24,9 @@ h5,
 h6 {
   font-family: var(--font-heading);
 }
+
+@media (max-width: 380px) {
+  .evaluation-download-button {
+    margin-top: 1.5rem;
+  }
+}

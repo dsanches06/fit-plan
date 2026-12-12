@@ -663,7 +663,7 @@ function EvaluationResultsScreen({
         />
 
         <button
-          className="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal-700 px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800"
+          className="evaluation-download-button mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal-700 px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800"
           onClick={handleDownload}
           type="button"
         >
