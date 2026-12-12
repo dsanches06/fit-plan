@@ -14,6 +14,7 @@ import {
   Download,
   Footprints,
   Lightbulb,
+  Salad,
   Sparkles,
 } from 'lucide-react'
 import {
@@ -70,6 +71,10 @@ type WorkoutPlanTableProps = {
   isSenior: boolean
 }
 
+type MealPlanTableProps = {
+  entries: string[]
+}
+
 type WorkoutDay = {
   day: string
   plan: string
@@ -86,6 +91,57 @@ const weekDays = [
   'Sábado',
   'Domingo',
 ]
+
+const mealLabels = [
+  'Pequeno-almoço',
+  'Almoço',
+  'Lanche',
+  'Jantar',
+]
+
+const mealIcons = [Apple, Salad, Apple, Apple]
+
+type MealDay = {
+  day: string
+  meals: string[]
+  highlight: string
+}
+
+// Extrai os momentos alimentares de uma entrada semanal da IA.
+function parseMealDay(entry: string, index: number): MealDay {
+  const normalized = entry.trim()
+  const day = weekDays[index] ?? `Dia ${index + 1}`
+  const dayPattern = new RegExp(`^${day}\\s*(?:-|—|:)\\s*`, 'i')
+  const content = normalized.replace(dayPattern, '').trim() || normalized
+  const parts = content
+    .split(/\s*(?:;|\|)\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+
+  const meals = mealLabels.map((label) => {
+    const exact = parts.find((part) =>
+      part.toLowerCase().startsWith(label.toLowerCase()),
+    )
+    const withoutLabel = exact
+      ? exact.replace(new RegExp(`^${label}\\s*(?:-|—|:)\\s*`, 'i'), '')
+      : ''
+
+    return withoutLabel || 'Não informado'
+  })
+
+  const lowerContent = content.toLowerCase()
+  const highlight = lowerContent.includes('hidrata')
+    ? 'Hidratação'
+    : lowerContent.includes('proteína')
+      ? 'Proteína de qualidade'
+      : lowerContent.includes('fruta')
+        ? 'Mais frutas e vegetais'
+        : lowerContent.includes('equilibr')
+          ? 'Refeições equilibradas'
+          : 'Plano equilibrado'
+
+  return { day, meals, highlight }
+}
 
 // Extrai o dia e o conteúdo de uma entrada semanal recebida pela IA.
 function parseWorkoutDay(entry: string, index: number): WorkoutDay {
@@ -200,6 +256,92 @@ function WorkoutPlanTable({ entries, isSenior }: WorkoutPlanTableProps) {
                 </tr>
               )
             })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+// Mostra o plano alimentar como uma tabela semanal responsiva.
+function MealPlanTable({ entries }: MealPlanTableProps) {
+  const mealDays = entries.map(parseMealDay)
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+      <header className="flex items-center gap-3 bg-teal-800 px-4 py-3 text-white">
+        <Apple className="h-6 w-6" aria-hidden="true" />
+        <h1 className="text-xl font-bold">Plano Semanal Alimentar</h1>
+      </header>
+
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[900px] border-collapse text-left">
+          <thead>
+            <tr className="bg-teal-50 text-xs font-bold uppercase tracking-wide text-teal-900">
+              <th className="w-[16%] border border-teal-100 px-3 py-3">
+                Dia da Semana
+              </th>
+              {mealLabels.map((label) => (
+                <th
+                  className="w-[18%] border border-teal-100 px-3 py-3"
+                  key={label}
+                >
+                  {label}
+                </th>
+              ))}
+              <th className="w-[14%] border border-teal-100 px-3 py-3">
+                Destaques
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {mealDays.map(({ day, meals, highlight }, index) => (
+              <tr
+                className={index % 2 === 0 ? 'bg-white' : 'bg-teal-50/35'}
+                key={`${day}-${index}`}
+              >
+                <td className="border border-slate-200 px-3 py-3 align-middle">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
+                      <CalendarDays className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="text-sm font-bold text-slate-900">
+                      {day}
+                    </span>
+                  </div>
+                </td>
+                {meals.map((meal, mealIndex) => {
+                  const MealIcon = mealIcons[mealIndex]
+
+                  return (
+                    <td
+                      className="border border-slate-200 px-3 py-3 align-top text-sm leading-relaxed text-slate-700"
+                      key={`${day}-${mealLabels[mealIndex]}`}
+                    >
+                      <div className="mb-1 flex items-center gap-1.5 text-teal-800">
+                        <MealIcon
+                          className="h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span className="text-[10px] font-bold uppercase">
+                          {mealLabels[mealIndex]}
+                        </span>
+                      </div>
+                      {meal}
+                    </td>
+                  )
+                })}
+                <td className="border border-slate-200 px-3 py-3">
+                  <div className="flex items-start gap-2 text-sm text-slate-700">
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                      aria-hidden="true"
+                    />
+                    <span>{highlight}</span>
+                  </div>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -548,6 +690,8 @@ function EvaluationResultsScreen({
               entries={result.workoutPlan}
               isSenior={isSenior}
             />
+          ) : activeSection === 'alimentar' ? (
+            <MealPlanTable entries={result.mealPlan} />
           ) : (
             <section className="mx-auto max-w-4xl">
               <h1 className="text-2xl font-bold text-slate-900">
