@@ -25,6 +25,7 @@ import type {
 } from '../types'
 
 function EvaluationPage() {
+  // Gere os passos, respostas, estado da API e resultado final.
   const navigate = useNavigate()
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Answers>(initialAnswers)
@@ -99,6 +100,7 @@ function EvaluationPage() {
     }
   }, [hasEvaluationError, navigate])
 
+  // Atualiza um campo simples e limpa a frequência quando necessário.
   const updateAnswer: AnswerChangeHandler = (field, value) => {
     setAnswers((currentAnswers) => ({
       ...currentAnswers,
@@ -110,6 +112,7 @@ function EvaluationPage() {
   }
 
   function updateGymFrequency(value: string) {
+    // Atualiza a frequência de ginásio separadamente.
     setAnswers((currentAnswers) => ({
       ...currentAnswers,
       gymFrequency: value,
@@ -117,6 +120,7 @@ function EvaluationPage() {
   }
 
   function updateHealthCondition(condition: string, checked: boolean) {
+    // Atualiza condições e remove preferências incompatíveis.
     setAnswers((currentAnswers) => ({
       ...currentAnswers,
       healthConditions: checked
@@ -143,6 +147,7 @@ function EvaluationPage() {
   }
 
   function updateFoodPreference(preference: string, checked: boolean) {
+    // Aplica regras de exclusividade às preferências alimentares.
     const mutuallyExclusivePreferences =
       preference === 'sem-restricoes'
         ? [
@@ -176,6 +181,7 @@ function EvaluationPage() {
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    // Avança os passos ou abre a seleção do tipo de avaliação.
     event.preventDefault()
 
     if (step < 2) {
@@ -187,6 +193,7 @@ function EvaluationPage() {
   }
 
   async function handleProceed() {
+    // Envia o questionário e aguarda o resultado completo da API.
     setIsEvaluationModalOpen(false)
     setEvaluationResult(null)
     setHasEvaluationError(false)

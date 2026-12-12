@@ -11,6 +11,7 @@ import {
 } from '../components'
 
 function MainLayout() {
+  // Integra o layout comum à rota ativa.
   return (
     <div className="flex min-h-screen w-full flex-col bg-white">
       <Header />

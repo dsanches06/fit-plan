@@ -25,6 +25,7 @@ app.use(express.json({ limit: '50kb' }))
 app.use(logger)
 
 /* Health check */
+// Responde ao estado da API sem aceder à base de dados.
 app.get('/', (_req, res) => {
   res.json({
     status: 'OK',
@@ -39,6 +40,7 @@ app.use(errorMiddleware)
 const PORT = process.env.PORT || 3000
 
 if (process.env.NODE_ENV !== 'test') {
+  // Inicia o servidor apenas fora do ambiente de testes.
   app.listen(PORT, () => {
     console.log(`FitPlan API em http://localhost:${PORT}`)
   })

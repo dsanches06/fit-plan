@@ -7,6 +7,7 @@ import logo from '../assets/logo.png'
 import navigationItems from './navigationItems'
 
 export default function Header() {
+  // Apresenta o logótipo e a navegação desktop.
   return (
     <header className="sticky top-0 z-50 w-full bg-gradient-to-r from-emerald-950 via-teal-900 to-emerald-950 text-white">
       <div className="mx-auto flex h-14 w-[calc(100%_-_2rem)] max-w-[1160px] items-center justify-between sm:grid sm:w-[calc(100%_-_3rem)] sm:grid-cols-3">

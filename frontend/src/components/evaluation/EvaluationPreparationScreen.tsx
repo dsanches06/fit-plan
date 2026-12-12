@@ -14,6 +14,7 @@ function EvaluationPreparationScreen({
   hasError,
   redirectSeconds,
 }: EvaluationPreparationScreenProps) {
+  // Apresenta espera ou erro enquanto a API gera o plano.
   return (
     <div className="relative flex min-h-[60vh] flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 p-6 shadow-md sm:p-10">
       {/* Aviso mostrado quando a API falha */}

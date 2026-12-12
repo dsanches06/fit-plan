@@ -39,6 +39,7 @@ function QuestionnaireForm({
   onUpdateHealthCondition,
   onUpdateFoodPreference,
 }: QuestionnaireFormProps) {
+  // Renderiza o passo atual em layouts mobile e desktop.
   const currentStep = steps[step]
   const questionnaireImage = step === 1 ? runnerImage : athleteImage
   const questionnaireImageClassName =

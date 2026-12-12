@@ -30,6 +30,7 @@ export default class GeminiProvider extends BaseAIProvider {
     maxTokens = 8192,
   }) {
     // O Gemini recebe o prompt de sistema e o pedido numa só mensagem.
+    // Combina prompt de sistema e pedido numa única geração.
     try {
       const response = await this.client.models.generateContent({
         model: this.model,
@@ -57,6 +58,7 @@ export default class GeminiProvider extends BaseAIProvider {
     maxTokens = 8192,
   }) {
     // responseMimeType garante uma resposta JSON quando suportado pelo modelo.
+    // Solicita JSON através do MIME type da resposta.
     try {
       const response = await this.client.models.generateContent({
         model: this.model,

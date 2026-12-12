@@ -8,6 +8,7 @@ import MainLayout from './layouts/MainLayout'
 import { AboutPage, EvaluationPage, HomePage } from './pages'
 
 function App() {
+  // Configura o router e o layout de todas as páginas.
   return (
     <BrowserRouter>
       <Routes>

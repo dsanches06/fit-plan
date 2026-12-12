@@ -18,6 +18,7 @@ function BodyDataForm({
   answers,
   onUpdateAnswer,
 }: BodyDataFormProps) {
+  // Apresenta os dados corporais obrigatórios.
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-5">
       <label className="block text-sm font-semibold text-slate-800">

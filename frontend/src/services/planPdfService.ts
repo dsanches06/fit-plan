@@ -59,6 +59,7 @@ const trainingTypeLabels = PLAN_PDF_TRAINING_TYPE_LABELS;
 const foodPreferenceLabels = PLAN_PDF_FOOD_PREFERENCE_LABELS;
 
 function drawHeader(pdf: jsPDF, title: string, pageNumber: number) {
+  // Desenha o cabeçalho comum de cada página.
   pdf.setFillColor(...PRIMARY);
   pdf.roundedRect(MARGIN, 10, CONTENT_WIDTH, 27, 4, 4, "F");
 
@@ -88,6 +89,7 @@ function drawMetricCard(
   y: number,
   width: number,
 ) {
+  // Desenha um cartão pequeno para uma métrica do plano.
   pdf.setFillColor(...LIGHT);
   pdf.setDrawColor(...BORDER);
   pdf.roundedRect(x, y, width, 15, 2, 2, "FD");
@@ -104,6 +106,7 @@ function drawMetricCard(
 }
 
 function drawSummary(pdf: jsPDF, request: PlanPdfRequest, startY: number) {
+  // Apresenta tipo, objetivo, IMC, calorias e perfil.
   const { answers, evaluationType, result } = request;
   const { metrics } = result;
   const cardGap = 3;
@@ -186,6 +189,7 @@ function drawInfoCell(
   width: number,
   height: number,
 ) {
+  // Desenha uma célula de informação do utilizador.
   pdf.setFillColor(255, 255, 255);
   pdf.setDrawColor(...BORDER);
   pdf.rect(x, y, width, height, "FD");
@@ -203,6 +207,7 @@ function drawInfoCell(
 }
 
 function drawUserInfo(pdf: jsPDF, answers: Answers, startY: number) {
+  // Organiza os dados enviados pelo utilizador em duas colunas.
   const columnGap = 2;
   const columnWidth = (CONTENT_WIDTH - columnGap) / 2;
   const rows = [
@@ -266,6 +271,7 @@ function drawUserInfo(pdf: jsPDF, answers: Answers, startY: number) {
 }
 
 function drawSectionTitle(pdf: jsPDF, title: string, y: number) {
+  // Desenha o título de uma secção do plano.
   pdf.setTextColor(...DARK);
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(11);
@@ -276,6 +282,7 @@ function drawSectionTitle(pdf: jsPDF, title: string, y: number) {
 }
 
 function drawPlanEntries(pdf: jsPDF, entries: string[], startY: number) {
+  // Desenha uma linha por dia da semana.
   const rowHeight = 14.9;
 
   entries.forEach((entry, index) => {
@@ -302,6 +309,7 @@ function drawRecommendations(
   recommendations: string[],
   startY: number,
 ) {
+  // Desenha as recomendações após o plano semanal.
   drawSectionTitle(pdf, "Recomendações", startY);
 
   pdf.setTextColor(...MUTED);
@@ -313,6 +321,7 @@ function drawRecommendations(
 }
 
 function drawFooter(pdf: jsPDF, pageNumber: number) {
+  // Desenha a informação de rodapé e o número da página.
   pdf.setTextColor(...MUTED);
   pdf.setFont("helvetica", "normal");
   pdf.setFontSize(7);
@@ -332,6 +341,7 @@ function drawPlanPage(
   page: PlanPage,
   pageNumber: number,
 ) {
+  // Monta uma página completa com resumo, dados e plano.
   drawHeader(pdf, page.title, pageNumber);
   drawSummary(pdf, request, 43);
   drawUserInfo(pdf, request.answers, 80);
@@ -351,6 +361,7 @@ function getPlanPages(
   evaluationType: EvaluationType,
   result: EvaluationResult,
 ): PlanPage[] {
+  // Define uma ou duas páginas conforme o tipo escolhido.
   if (evaluationType === "corporal") {
     return [
       {
@@ -386,6 +397,7 @@ function getPlanPages(
 }
 
 export function downloadPlanPdf(request: PlanPdfRequest) {
+  // Cria o PDF A4 e inicia o download no navegador.
   const pdf = new jsPDF({
     orientation: "portrait",
     unit: "mm",

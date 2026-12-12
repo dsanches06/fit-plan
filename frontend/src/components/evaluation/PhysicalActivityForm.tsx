@@ -23,6 +23,7 @@ function PhysicalActivityForm({
   onUpdateGymFrequency,
   onUpdateHealthCondition,
 }: PhysicalActivityFormProps) {
+  // Apresenta atividade, frequência, condições e suplementos.
   // Quando não pratica atividade, a frequência semanal fica desativada.
   const doesNotPracticeSport = answers.practicesSport === 'nao'
 

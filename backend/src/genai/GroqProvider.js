@@ -30,6 +30,7 @@ export default class GroqProvider extends BaseAIProvider {
     maxTokens = 4096,
   }) {
     // Resposta textual para etapas que não exigem JSON estruturado.
+    // Usa o chat completion para respostas textuais.
     try {
       const response = await this.client.chat.completions.create({
         model: this.model,
@@ -57,6 +58,7 @@ export default class GroqProvider extends BaseAIProvider {
     maxTokens = 4096,
   }) {
     // O response_format força o modelo a devolver um objeto JSON.
+    // Força um objeto JSON através do response_format.
     try {
       const response = await this.client.chat.completions.create({
         model: this.model,

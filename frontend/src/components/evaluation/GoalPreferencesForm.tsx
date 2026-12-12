@@ -28,6 +28,7 @@ function GoalPreferencesForm({
   onUpdateAnswer,
   onUpdateFoodPreference,
 }: GoalPreferencesFormProps) {
+  // Apresenta objetivo, preferências alimentares e comentário opcional.
   // Estes valores controlam opções incompatíveis e mensagens de restrição.
   const hasFoodAllergies = answers.healthConditions.includes('Alergias')
   const hasDiabetes = answers.healthConditions.includes('Diabetes')

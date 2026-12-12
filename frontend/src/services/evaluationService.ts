@@ -17,6 +17,7 @@ type EvaluationRequest = {
 
 // Valida arrays de texto recebidos da API.
 function isStringArray(value: unknown): value is string[] {
+  // Confirma que todos os itens da resposta são texto.
   return (
     Array.isArray(value) &&
     value.every((item) => typeof item === 'string')
@@ -24,10 +25,12 @@ function isStringArray(value: unknown): value is string[] {
 }
 
 function isNumberOrNull(value: unknown): value is number | null {
+  // Aceita números finitos ou null para métricas opcionais.
   return value === null || (typeof value === 'number' && Number.isFinite(value))
 }
 
 function isEvaluationMetrics(value: unknown): value is EvaluationMetrics {
+  // Valida o conjunto completo de métricas devolvido pelo backend.
   if (!value || typeof value !== 'object') return false
 
   const metrics = value as Partial<EvaluationMetrics>
@@ -47,6 +50,7 @@ function isEvaluationMetrics(value: unknown): value is EvaluationMetrics {
 
 // Garante que o resultado contém os três campos usados pelo frontend.
 function isEvaluationResult(value: unknown): value is EvaluationResult {
+  // Garante que o frontend recebe apenas o contrato esperado.
   if (!value || typeof value !== 'object') return false
 
   const result = value as Partial<EvaluationResult>
@@ -63,6 +67,7 @@ function isEvaluationResult(value: unknown): value is EvaluationResult {
 export async function createEvaluation(
   request: EvaluationRequest,
 ): Promise<EvaluationResult> {
+  // Envia o questionário e devolve o resultado validado.
   const response = await fetch('/api/evaluations', {
     method: 'POST',
     headers: {

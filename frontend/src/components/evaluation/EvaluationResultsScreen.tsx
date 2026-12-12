@@ -39,6 +39,7 @@ function EvaluationResultsScreen({
   evaluationType,
   result,
 }: EvaluationResultsScreenProps) {
+  // Apresenta o plano recebido e controla a secção ativa.
   const [activeSection, setActiveSection] = useState<ResultSection>('resumo')
 
   // Métricas calculadas e validadas pelo backend.
@@ -94,6 +95,7 @@ function EvaluationResultsScreen({
         : result.recommendations
 
   function handleDownload() {
+    // Gera o PDF com o tipo de plano selecionado.
     downloadPlanPdf({
       answers,
       evaluationType,

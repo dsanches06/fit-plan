@@ -4,6 +4,7 @@
  */
 
 export default function logger(req, _res, next) {
+  // Regista o pedido antes de o encaminhar para a rota.
   console.log(`${req.method} ${req.url}`)
   next()
 }

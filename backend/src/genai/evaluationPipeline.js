@@ -37,7 +37,9 @@ export default function createEvaluationPipeline({
   planProvider,
   reviewProvider,
 }) {
+  // Liga os três provedores numa única operação de avaliação.
   return {
+    // Executa análise, criação do plano e revisão final.
     async evaluate(input) {
       // Cálculos locais evitam gastar tokens com valores determinísticos.
       const metrics = calculateBaseMetrics(input.answers)

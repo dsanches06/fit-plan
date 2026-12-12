@@ -19,6 +19,7 @@ function YesNoSelector({
   disabled = false,
   inline = false,
 }: YesNoSelectorProps) {
+  // Renderiza dois botões exclusivos para Sim/Não.
   const buttonClassName =
     'h-11 flex-1 rounded-lg border px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 sm:h-9 sm:flex-none sm:min-w-16 sm:rounded-md'
 

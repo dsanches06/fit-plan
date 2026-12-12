@@ -37,7 +37,7 @@ function getPipeline() {
 }
 
 export async function evaluate(input) {
-  // Valida o contrato antes de chamar qualquer provedor.
+  // Valida o pedido e delega ao pipeline já configurado.
   const parsedInput = evaluationSchema.parse(input)
   return getPipeline().evaluate(parsedInput)
 }

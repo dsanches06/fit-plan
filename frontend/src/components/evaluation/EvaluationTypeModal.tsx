@@ -28,6 +28,7 @@ function EvaluationTypeModal({
   onCancel,
   onProceed,
 }: EvaluationTypeModalProps) {
+  // Ajusta a descrição corporal para utilizadores séniores.
   // Utilizadores séniores recebem uma descrição de atividade mais leve.
   const options = evaluationOptions.map((option) => {
     if (!isSenior || option.value === 'alimentar') {

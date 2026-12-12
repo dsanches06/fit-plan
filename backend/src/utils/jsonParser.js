@@ -4,6 +4,7 @@
  */
 
 export function parseJsonObject(text, label) {
+  // Normaliza blocos Markdown e valida o objeto JSON.
   if (!text || typeof text !== 'string') {
     throw new Error(`${label} não devolveu conteúdo JSON.`)
   }

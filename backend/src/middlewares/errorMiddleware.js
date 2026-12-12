@@ -6,6 +6,7 @@
 import { ZodError } from 'zod'
 
 export function errorMiddleware(error, _req, res, _next) {
+  // Converte cada tipo de erro numa resposta HTTP segura.
   // Erros de entrada são apresentados como validação inválida.
   if (error instanceof ZodError) {
     return res.status(400).json({

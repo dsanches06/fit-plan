@@ -10,10 +10,12 @@ export default class BaseAIProvider {
   }
 
   async generateText() {
+    // Cada provedor implementa a geração textual específica.
     throw new Error(`${this.name} não implementa generateText().`)
   }
 
   async generateJson() {
+    // Cada provedor implementa a geração JSON específica.
     throw new Error(`${this.name} não implementa generateJson().`)
   }
 }

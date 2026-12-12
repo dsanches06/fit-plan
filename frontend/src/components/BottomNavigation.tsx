@@ -6,6 +6,7 @@ import { NavLink } from 'react-router'
 import navigationItems from './navigationItems'
 
 export default function BottomNavigation() {
+  // Apresenta a navegação fixa em dispositivos mobile.
   return (
     <nav
       aria-label="Navegação mobile"
