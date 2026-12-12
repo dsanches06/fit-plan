@@ -5,3 +5,4 @@
 export * from './evaluation.constants'
 export * from './evaluationUtils'
 export * from './planPdf.constants'
+export * from './recommendationUtils'
