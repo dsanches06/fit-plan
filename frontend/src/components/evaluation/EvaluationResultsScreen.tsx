@@ -3,7 +3,7 @@
  * Mostra resumo, treino, alimentação e recomendações em layouts responsivos.
  */
 
-import { useState } from 'react'
+import { createElement, useState } from 'react'
 import {
   Apple,
   BedDouble,
@@ -21,6 +21,7 @@ import {
   evaluationOptions,
   foodPreferenceOptions,
   getRecommendationIcon,
+  getWorkoutHighlightIcon,
   goalOptions,
 } from '../../utils'
 import alimentarPlanImage from '../../assets/plano_alimentar.png'
@@ -80,6 +81,10 @@ type RecommendationsGridProps = {
   recommendations: string[]
 }
 
+type WorkoutHighlightIconProps = {
+  highlight: string
+}
+
 type WorkoutDay = {
   day: string
   plan: string
@@ -105,6 +110,18 @@ const mealLabels = [
 ]
 
 const mealIcons = [Apple, Salad, Apple, Apple]
+
+// Seleciona o ícone do destaque do treino por palavras-chave.
+function WorkoutHighlightIcon({
+  highlight,
+}: WorkoutHighlightIconProps) {
+  const HighlightIcon = getWorkoutHighlightIcon(highlight)
+
+  return createElement(HighlightIcon, {
+    className: 'mt-0.5 h-4 w-4 shrink-0 text-emerald-600',
+    'aria-hidden': true,
+  })
+}
 
 type MealDay = {
   day: string
@@ -249,10 +266,7 @@ function WorkoutPlanTable({ entries, isSenior }: WorkoutPlanTableProps) {
                           className="flex items-start gap-2 text-sm text-slate-700"
                           key={highlight}
                         >
-                          <CheckCircle2
-                            className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
-                            aria-hidden="true"
-                          />
+                          <WorkoutHighlightIcon highlight={highlight} />
                           <span>{highlight}</span>
                         </li>
                       ))}

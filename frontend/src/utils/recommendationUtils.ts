@@ -7,16 +7,25 @@ import {
   Activity,
   Apple,
   BedDouble,
+  CheckCircle2,
   Droplets,
+  Dumbbell,
+  Footprints,
   HeartPulse,
   Lightbulb,
   Pill,
   Scale,
   Stethoscope,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react'
 
 type RecommendationIconRule = {
+  keywords: string[]
+  Icon: LucideIcon
+}
+
+type WorkoutHighlightIconRule = {
   keywords: string[]
   Icon: LucideIcon
 }
@@ -79,6 +88,29 @@ const recommendationIconRules: RecommendationIconRule[] = [
   },
 ]
 
+const workoutHighlightIconRules: WorkoutHighlightIconRule[] = [
+  {
+    keywords: ['força', 'muscular', 'treino', 'exercício', 'exercicio', 'série', 'serie'],
+    Icon: Dumbbell,
+  },
+  {
+    keywords: ['descanso', 'recuperação', 'recuperacao', 'repouso', 'sono'],
+    Icon: BedDouble,
+  },
+  {
+    keywords: ['caminhada', 'cardio', 'bicicleta', 'atividade', 'equilíbrio', 'equilibrio', 'saúde', 'saude'],
+    Icon: Footprints,
+  },
+  {
+    keywords: ['mobilidade', 'alongamento', 'flexibilidade', 'yoga'],
+    Icon: Sparkles,
+  },
+  {
+    keywords: ['movimento', 'composto', 'ritmo'],
+    Icon: Activity,
+  },
+]
+
 // Normaliza acentos e maiúsculas antes de procurar palavras-chave.
 function normalizeRecommendation(text: string) {
   return text
@@ -97,4 +129,16 @@ export function getRecommendationIcon(recommendation: string): LucideIcon {
   )
 
   return rule?.Icon ?? Lightbulb
+}
+
+// Devolve o ícone adequado ao destaque do plano de treino.
+export function getWorkoutHighlightIcon(highlight: string): LucideIcon {
+  const normalized = normalizeRecommendation(highlight)
+  const rule = workoutHighlightIconRules.find(({ keywords }) =>
+    keywords.some((keyword) =>
+      normalized.includes(normalizeRecommendation(keyword)),
+    ),
+  )
+
+  return rule?.Icon ?? CheckCircle2
 }
