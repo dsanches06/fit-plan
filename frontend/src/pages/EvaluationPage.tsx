@@ -4,6 +4,7 @@ import EvaluationResultsScreen from '../components/evaluation/EvaluationResultsS
 import EvaluationPreparationScreen from '../components/evaluation/EvaluationPreparationScreen'
 import EvaluationTypeModal from '../components/evaluation/EvaluationTypeModal'
 import QuestionnaireForm from '../components/evaluation/QuestionnaireForm'
+import { createEvaluation } from '../services/evaluationService'
 import {
   ERROR_REDIRECT_DELAY_MS,
   initialAnswers,
@@ -178,10 +179,21 @@ function EvaluationPage() {
     setIsEvaluationModalOpen(true)
   }
 
-  function handleProceed() {
+  async function handleProceed() {
     setIsEvaluationModalOpen(false)
     setEvaluationResult(null)
+    setHasEvaluationError(false)
     setIsPreparing(true)
+
+    try {
+      const result = await createEvaluation({
+        answers,
+        evaluationType,
+      })
+      setEvaluationResult(result)
+    } catch {
+      setHasEvaluationError(true)
+    }
   }
 
   if (evaluationResult) {

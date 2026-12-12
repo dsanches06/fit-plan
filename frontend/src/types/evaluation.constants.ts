@@ -102,5 +102,5 @@ export const foodPreferenceOptions = [
   { value: 'outra', label: 'Outra' },
 ]
 
-export const PREVIEW_FAILURE_DELAY_MS = 8000
+export const PREVIEW_FAILURE_DELAY_MS = 60000
 export const ERROR_REDIRECT_DELAY_MS = 5000
