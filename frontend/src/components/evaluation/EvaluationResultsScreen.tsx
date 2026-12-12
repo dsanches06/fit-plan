@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import {
   evaluationOptions,
+  foodPreferenceOptions,
   goalOptions,
 } from '../../utils'
 import alimentarPlanImage from '../../assets/plano_alimentar.png'
@@ -32,6 +33,128 @@ type EvaluationResultsScreenProps = {
   answers: Answers
   evaluationType: EvaluationType
   result: EvaluationResult
+}
+
+type SummaryMetricProps = {
+  label: string
+  value: string
+}
+
+// Apresenta uma métrica pequena dentro dos cartões de resumo.
+function SummaryMetric({ label, value }: SummaryMetricProps) {
+  return (
+    <article className="rounded-lg border border-teal-100 bg-teal-50/60 px-3 py-2.5">
+      <p className="text-[10px] font-medium text-slate-500">{label}</p>
+      <p className="mt-1 text-sm font-bold leading-tight text-slate-900">
+        {value}
+      </p>
+    </article>
+  )
+}
+
+type CombinedSummaryCardsProps = {
+  answers: Answers
+  result: EvaluationResult
+  selectedGoal: string
+  selectedEvaluation: string
+  bmi: number
+  bmiStatus: string
+  isSenior: boolean
+}
+
+// Mostra os resumos corporal e alimentar lado a lado para a avaliação ambas.
+function CombinedSummaryCards({
+  answers,
+  result,
+  selectedGoal,
+  selectedEvaluation,
+  bmi,
+  bmiStatus,
+  isSenior,
+}: CombinedSummaryCardsProps) {
+  const { metrics } = result
+  const selectedPreferences = answers.foodPreference
+    .map(
+      (value) =>
+        foodPreferenceOptions.find((option) => option.value === value)?.label ??
+        value,
+    )
+    .join(', ')
+
+  return (
+    <div className="mt-6 grid gap-4 xl:grid-cols-2">
+      <article className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <header className="flex items-center gap-3 bg-teal-800 px-4 py-3 text-white">
+          <Dumbbell className="h-5 w-5" aria-hidden="true" />
+          <h2 className="text-base font-bold">
+            Plano Corporal Personalizado
+          </h2>
+        </header>
+        <div className="grid grid-cols-2 gap-2.5 p-4">
+          <SummaryMetric
+            label="Tipo de plano"
+            value={selectedEvaluation}
+          />
+          <SummaryMetric label="Objetivo" value={selectedGoal} />
+          <SummaryMetric
+            label="IMC"
+            value={`${bmi.toFixed(1)} · ${bmiStatus}`}
+          />
+          <SummaryMetric
+            label="Calorias alvo"
+            value={`${metrics.targetCalories ?? '—'} kcal`}
+          />
+          <SummaryMetric
+            label="BMR"
+            value={`${metrics.bmr ?? '—'} kcal`}
+          />
+          <SummaryMetric
+            label="Manutenção"
+            value={`${metrics.maintenanceCalories ?? '—'} kcal`}
+          />
+          <SummaryMetric
+            label="Fator atividade"
+            value={metrics.activityFactor.toFixed(2)}
+          />
+          <SummaryMetric
+            label="Perfil"
+            value={isSenior ? 'Sénior' : 'Adulto'}
+          />
+        </div>
+      </article>
+
+      <article className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <header className="flex items-center gap-3 bg-teal-800 px-4 py-3 text-white">
+          <Apple className="h-5 w-5" aria-hidden="true" />
+          <h2 className="text-base font-bold">
+            Plano Alimentar Personalizado
+          </h2>
+        </header>
+        <div className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_160px]">
+          <div className="grid grid-cols-2 gap-2.5">
+            <SummaryMetric label="Tipo de plano" value="Plano Semanal" />
+            <SummaryMetric
+              label="Dias do plano"
+              value={`${result.mealPlan.length} dias`}
+            />
+            <SummaryMetric
+              label="Calorias diárias"
+              value={`${metrics.targetCalories ?? '—'} kcal`}
+            />
+            <SummaryMetric
+              label="Preferências"
+              value={selectedPreferences || 'Não informado'}
+            />
+          </div>
+          <img
+            alt="Plano alimentar"
+            className="h-full min-h-32 w-full rounded-lg object-cover"
+            src={alimentarPlanImage}
+          />
+        </div>
+      </article>
+    </div>
+  )
 }
 
 function EvaluationResultsScreen({
@@ -231,37 +354,49 @@ function EvaluationResultsScreen({
                 Os seus dados e o plano personalizado gerado para si.
               </p>
 
-              <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <p className="text-sm font-medium text-slate-500">IMC</p>
-                    <p className="mt-1 text-2xl font-bold text-slate-900">
-                      {bmi.toFixed(1)}
-                    </p>
-                  </article>
-                  <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <p className="text-sm font-medium text-slate-500">
-                      Objetivo
-                    </p>
-                    <p className="mt-1 text-lg font-bold text-slate-900">
-                      {selectedGoal}
-                    </p>
-                  </article>
-                  <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <p className="text-sm font-medium text-slate-500">
-                      Tipo de avaliação
-                    </p>
-                    <p className="mt-1 text-lg font-bold text-slate-900">
-                      {selectedEvaluation}
-                    </p>
-                  </article>
-                </div>
-                <img
-                  alt={summaryImageAlt}
-                  className="h-full min-h-40 w-full rounded-xl object-contain"
-                  src={summaryImage}
+              {evaluationType === 'ambas' ? (
+                <CombinedSummaryCards
+                  answers={answers}
+                  bmi={bmi}
+                  bmiStatus={bmiStatus}
+                  isSenior={isSenior}
+                  result={result}
+                  selectedEvaluation={selectedEvaluation}
+                  selectedGoal={selectedGoal}
                 />
-              </div>
+              ) : (
+                <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                      <p className="text-sm font-medium text-slate-500">IMC</p>
+                      <p className="mt-1 text-2xl font-bold text-slate-900">
+                        {bmi.toFixed(1)}
+                      </p>
+                    </article>
+                    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                      <p className="text-sm font-medium text-slate-500">
+                        Objetivo
+                      </p>
+                      <p className="mt-1 text-lg font-bold text-slate-900">
+                        {selectedGoal}
+                      </p>
+                    </article>
+                    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                      <p className="text-sm font-medium text-slate-500">
+                        Tipo de avaliação
+                      </p>
+                      <p className="mt-1 text-lg font-bold text-slate-900">
+                        {selectedEvaluation}
+                      </p>
+                    </article>
+                  </div>
+                  <img
+                    alt={summaryImageAlt}
+                    className="h-full min-h-40 w-full rounded-xl object-contain"
+                    src={summaryImage}
+                  />
+                </div>
+              )}
             </div>
           ) : (
             <section className="mx-auto max-w-4xl">
