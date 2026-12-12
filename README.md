@@ -2,7 +2,7 @@
 
 Aplicação web para criar avaliações e planos personalizados de treino e alimentação com apoio de inteligência artificial. O utilizador poderá preencher questionários, escolher o tipo de avaliação e consultar ou imprimir o resultado.
 
-> **Estado atual:** o frontend React + Vite está em `frontend/`, com Tailwind CSS integrado. O backend em `backend/` é um projeto Node.js com Express, CORS, dotenv e o SDK da Groq instalados. Ainda não há servidor, rotas ou integração com IA implementados.
+> **Estado atual:** o frontend React + Vite está ligado a uma API Express em `backend/`. O backend valida os dados, calcula métricas base e coordena três etapas com Groq + Gemini.
 
 ## Estrutura
 
@@ -10,7 +10,18 @@ Aplicação web para criar avaliações e planos personalizados de treino e alim
 fit-plan/
 ├── backend/
 │   ├── package.json
-│   └── package-lock.json
+│   ├── package-lock.json
+│   ├── .env.example
+│   └── src/
+│       ├── app.js
+│       ├── config/
+│       ├── controllers/
+│       ├── genai/
+│       ├── middlewares/
+│       ├── routes/
+│       ├── schemas/
+│       ├── services/
+│       └── utils/
 ├── frontend/
 │   ├── src/
 │   ├── public/
@@ -31,23 +42,22 @@ fit-plan/
 - Visualização e impressão do resultado.
 - Armazenamento inicial das respostas no `localStorage`, sem conta de utilizador ou base de dados.
 
-## Modelo de negócio planeado
+## Fluxo da API
 
-O utilizador preencherá os três questionários e escolherá o tipo de avaliação. A futura API Express receberá esses dados e coordenará três etapas com IA Groq:
+O utilizador preencherá os três questionários e escolherá o tipo de avaliação. A API Express recebe o JSON e coordena três etapas:
 
-1. **Organização dos dados:** interpretar e estruturar as respostas.
-2. **Preparação do plano:** propor treino e alimentação de acordo com os objetivos.
-3. **Avaliação final:** rever e apresentar o resultado personalizado.
+1. **Groq `llama-3.1-8b-instant`:** analisa perfil, riscos e restrições.
+2. **Gemini Flash:** cria o plano detalhado de treino e/ou alimentação.
+3. **Groq `openai/gpt-oss-120b`:** revê o plano e devolve o JSON final.
 
-O resultado será mostrado no frontend e poderá ser impresso. Este fluxo é o modelo planeado; a API e os agentes ainda não foram criados.
+Antes da chamada à IA, o backend valida os dados com Zod e calcula IMC, BMR, calorias de manutenção e alvo.
 
 ## Tecnologias
 
 - **Frontend:** React, TypeScript, Vite e Tailwind CSS.
 - **Ícones:** Font Awesome.
-- **Backend:** Node.js, Express, CORS e dotenv.
-- **IA planeada:** SDK oficial da Groq (`groq-sdk`).
-- **Persistência inicial planeada:** `localStorage` do navegador.
+- **Backend:** Node.js, Express, CORS, dotenv e Zod.
+- **IA:** SDK oficial da Groq (`groq-sdk`) e SDK oficial do Gemini (`@google/genai`).
 
 ## Requisitos
 
@@ -61,6 +71,7 @@ Instala as dependências de cada projeto:
 ```bash
 cd backend
 npm install
+cp .env.example .env
 
 cd ../frontend
 npm install
@@ -68,14 +79,23 @@ npm install
 
 ## Desenvolvimento
 
-O frontend pode ser iniciado no diretório `frontend`:
+Inicia primeiro o backend:
+
+```bash
+cd backend
+npm start
+```
+
+Depois inicia o frontend:
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-Abre o endereço indicado pelo Vite (normalmente `http://localhost:5173`). O backend ainda não tem comandos de execução porque a API será criada numa etapa posterior.
+O frontend usa `/api` e o proxy do Vite encaminha os pedidos para `http://localhost:3000`.
+
+Preenche `GROQ_API_KEY` e `GEMINI_API_KEY` no ficheiro `backend/.env`.
 
 ## Scripts do frontend
 
@@ -84,4 +104,11 @@ npm run dev
 npm run build
 npm run preview
 npm run lint
+```
+
+## Scripts do backend
+
+```bash
+npm start
+npm run start:prod
 ```
