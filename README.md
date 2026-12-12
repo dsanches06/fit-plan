@@ -1,116 +1,74 @@
 # FitPlan AI
 
-Aplicação web para criar avaliações e planos personalizados de treino e alimentação com apoio de inteligência artificial. O utilizador poderá preencher questionários, escolher o tipo de avaliação, consultar o resultado e descarregar o plano em PDF.
+Aplicação web para criar avaliações e planos personalizados de treino e alimentação. O utilizador responde a três etapas de questionário, escolhe uma avaliação corporal, alimentar ou ambas, e consulta o resultado com opção de descarregar um PDF.
 
-> **Estado atual:** o frontend React + Vite está ligado a uma API Express em `backend/`. O backend valida os dados, calcula métricas base e coordena três etapas com Groq + Gemini.
+O frontend usa React, TypeScript, Vite e Tailwind CSS. A API Express coordena um pipeline de três etapas com Groq e Gemini para analisar as respostas, criar os planos e rever o resultado.
 
-## Estrutura
+**[Ver código-fonte](https://github.com/dsanches06/fit-plan)**
 
-```text
-fit-plan/
-├── backend/
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── .env.example
-│   └── src/
-│       ├── app.js
-│       ├── config/
-│       ├── controllers/
-│       ├── genai/
-│       ├── middlewares/
-│       ├── routes/
-│       ├── schemas/
-│       ├── services/
-│       └── utils/
-├── frontend/
-│   ├── src/
-│   ├── public/
-│   └── package.json
-├── .gitignore
-└── README.md
-```
+## Capturas de ecrã
 
-## Funcionalidades previstas
+### Desktop
 
-- Página inicial e página “Sobre”.
-- Questionário em três etapas:
-  1. **Informações corporais:** idade, sexo, altura e peso.
-  2. **Atividade física e saúde:** prática desportiva, frequência de treino, condições relevantes e suplementos.
-  3. **Objetivos e preferências:** objetivo físico e preferências alimentares.
-- Seleção de avaliação corporal, alimentar ou ambas.
-- Resultado personalizado com resumo, plano de treino, plano alimentar e recomendações.
-- Visualização do resultado e download em PDF.
-- PDF semanal com uma página corporal, uma página alimentar ou duas páginas para ambas.
-- Armazenamento inicial das respostas no `localStorage`, sem conta de utilizador ou base de dados.
+![Página inicial do FitPlan AI em desktop](./frontend/public/screenshot/home-desktop.png)
 
-## Fluxo da API
+### Mobile
 
-O utilizador preencherá os três questionários e escolherá o tipo de avaliação. A API Express recebe o JSON e coordena três etapas:
+<img src="./frontend/public/screenshot/questionario-01-dados-corporais-mobile.png" alt="Questionário do FitPlan AI em mobile" width="300">
 
-1. **Groq `openai/gpt-oss-20b`:** analisa perfil, riscos e restrições.
-2. **Gemini `gemini-3.5-flash-lite`:** cria o plano detalhado de treino e/ou alimentação.
-3. **Groq `openai/gpt-oss-120b`:** revê o plano e devolve o JSON final.
+## Funcionalidades
 
-Antes da chamada à IA, o backend valida os dados com Zod e calcula IMC, BMR, calorias de manutenção e alvo.
+- Páginas inicial e “Sobre”.
+- Questionário em três etapas: dados corporais, atividade física e saúde, objetivos e preferências.
+- Avaliação corporal, alimentar ou combinada.
+- Resumo personalizado, plano semanal de treino e/ou alimentação e recomendações.
+- Download do plano em PDF.
+- Pipeline de IA: análise com Groq, criação do plano com Gemini e revisão final com Groq.
 
 ## Tecnologias
 
-- **Frontend:** React, TypeScript, Vite e Tailwind CSS.
-- **Download PDF:** jsPDF.
-- **Ícones:** Font Awesome.
-- **Backend:** Node.js, Express, CORS, dotenv e Zod.
-- **IA:** SDK oficial da Groq (`groq-sdk`) e SDK oficial do Gemini (`@google/genai`).
+- **Frontend:** React, TypeScript, React Router, Vite, Tailwind CSS e Lucide React.
+- **PDF:** jsPDF.
+- **Backend:** Node.js, Express e Zod.
+- **IA:** Groq e Gemini.
 
-## Requisitos
+## Executar localmente
 
-- Node.js 20 ou superior
-- npm
+É necessário ter Node.js 20 ou superior e npm instalados.
 
-## Instalação
-
-Instala as dependências de cada projeto:
+Instala as dependências na raiz do projeto:
 
 ```bash
-cd backend
-npm install
-cp .env.example .env
-
-cd ../frontend
-npm install
+npm run install-all
 ```
 
-## Desenvolvimento
+Cria `backend/.env` a partir de `backend/.env.example` e configura `GROQ_API_KEY` e `GEMINI_API_KEY`.
 
-Inicia primeiro o backend:
+Inicia o backend:
 
 ```bash
 cd backend
 npm start
 ```
 
-Depois inicia o frontend:
+Noutro terminal, inicia o frontend:
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-O frontend usa `/api` e o proxy do Vite encaminha os pedidos para `http://localhost:3000`.
+O Vite disponibiliza a aplicação em `http://localhost:5173` e encaminha os pedidos `/api` para `http://localhost:3000`.
 
-Preenche `GROQ_API_KEY` e `GEMINI_API_KEY` no ficheiro `backend/.env`.
+### Comandos disponíveis
 
-## Scripts do frontend
-
-```bash
-npm run dev
-npm run build
-npm run preview
-npm run lint
-```
-
-## Scripts do backend
-
-```bash
-npm start
-npm run start:prod
-```
+| Diretório | Comando | Descrição |
+| --- | --- | --- |
+| Raiz | `npm run install-all` | Instala as dependências do backend e do frontend |
+| Raiz | `npm run build` | Instala as dependências e cria o build do frontend |
+| `frontend/` | `npm run dev` | Inicia o servidor de desenvolvimento |
+| `frontend/` | `npm run build` | Verifica os tipos e cria o build de produção |
+| `frontend/` | `npm run lint` | Analisa o código com Oxlint |
+| `frontend/` | `npm run preview` | Pré-visualiza o build |
+| `backend/` | `npm start` | Inicia a API em desenvolvimento |
+| `backend/` | `npm run start:prod` | Inicia a API em produção |
