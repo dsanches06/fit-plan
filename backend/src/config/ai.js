@@ -1,0 +1,21 @@
+import path from 'path'
+import { fileURLToPath } from 'url'
+import dotenv from 'dotenv'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') })
+
+export function getAIConfig() {
+  return {
+    groqApiKey: process.env.GROQ_API_KEY,
+    geminiApiKey: process.env.GEMINI_API_KEY,
+    groqAnalysisModel:
+      process.env.GROQ_ANALYSIS_MODEL || 'llama-3.1-8b-instant',
+    geminiPlanModel:
+      process.env.GEMINI_PLAN_MODEL || 'gemini-2.5-flash',
+    groqReviewModel:
+      process.env.GROQ_REVIEW_MODEL || 'openai/gpt-oss-120b',
+  }
+}
