@@ -39,7 +39,7 @@ app.use(errorMiddleware)
 
 const PORT = process.env.PORT || 3000
 
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   // Inicia o servidor apenas fora do ambiente de testes.
   app.listen(PORT, () => {
     console.log(`FitPlan API em http://localhost:${PORT}`)
