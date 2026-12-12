@@ -38,10 +38,9 @@ function HomePage() {
           <p className="mt-4 max-w-xl text-justify text-sm leading-relaxed text-slate-700 sm:text-base">
             Responda a alguns questionários sobre os seus dados corporais,
             atividade física, saúde, objetivos e preferências alimentares.
-            Escolha uma avaliação corporal, alimentar ou ambas. Com tecnologia
-            Groq, os agentes de IA organizam as suas respostas para preparar
-            planos personalizados de treino e alimentação, que poderá consultar
-            e imprimir.
+            Escolha uma avaliação corporal, alimentar ou ambas. A IA combina
+            o Groq e o Gemini: o Groq analisa e revê as respostas, enquanto o
+            Gemini cria planos personalizados de treino e alimentação.
           </p>
 
           <div className="mt-6 flex w-full flex-nowrap items-center justify-between gap-4 sm:w-auto sm:justify-start sm:gap-3 max-[390px]:gap-2">

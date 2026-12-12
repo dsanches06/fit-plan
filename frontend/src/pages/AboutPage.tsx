@@ -19,7 +19,7 @@ const features = [
   },
   {
     title: 'Tecnologia de IA',
-    description: 'Com tecnologia Groq',
+    description: 'Groq + Gemini',
     Icon: BrainCircuit,
   },
   {
@@ -70,9 +70,9 @@ function AboutPage() {
               necessidades.
             </p>
             <p className="text-justify">
-              Com tecnologia Groq, os nossos agentes de IA organizam e analisam
-              as respostas para preparar planos personalizados, que pode
-              consultar e imprimir.
+              A IA combina o Groq e o Gemini: o Groq analisa e revê as
+              respostas, enquanto o Gemini cria planos personalizados de
+              treino e alimentação. Pode consultar e imprimir o resultado.
             </p>
           </div>
         </div>
