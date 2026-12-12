@@ -17,6 +17,7 @@ import {
   Salad,
   Sparkles,
   Star,
+  UserRound,
 } from 'lucide-react'
 import {
   evaluationOptions,
@@ -51,18 +52,23 @@ function SummaryDataCard({
   isSenior,
   imageSrc,
   imageAlt,
+  showImage = true,
 }: SummaryDataCardProps) {
   const { metrics } = result
 
   return (
     <article className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <header className="flex items-center gap-3 bg-teal-800 px-4 py-3 text-white">
-        <ClipboardList className="h-5 w-5" aria-hidden="true" />
+        <UserRound className="h-5 w-5" aria-hidden="true" />
         <h2 className="text-base font-bold">Resumo dos seus dados</h2>
       </header>
 
-      <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_240px]">
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      <div
+        className={`grid gap-4 p-4 ${
+          showImage ? 'lg:grid-cols-[minmax(0,1fr)_240px]' : ''
+        }`}
+      >
+        <div className="grid grid-cols-3 gap-2.5">
           <SummaryMetric label="Idade" value={`${answers.age} anos`} />
           <SummaryMetric label="Altura" value={`${answers.height} cm`} />
           <SummaryMetric label="Peso atual" value={`${answers.weight} kg`} />
@@ -79,11 +85,13 @@ function SummaryDataCard({
             value={isSenior ? 'Sénior' : 'Adulto'}
           />
         </div>
-        <img
-          alt={imageAlt}
-          className="h-full min-h-40 w-full rounded-lg object-contain"
-          src={imageSrc}
-        />
+        {showImage && (
+          <img
+            alt={imageAlt}
+            className="h-full min-h-40 w-full rounded-lg object-contain"
+            src={imageSrc}
+          />
+        )}
       </div>
     </article>
   )
@@ -124,6 +132,7 @@ type SummaryDataCardProps = {
   isSenior: boolean
   imageSrc: string
   imageAlt: string
+  showImage?: boolean
 }
 
 type WorkoutPlanTableProps = {
@@ -573,9 +582,6 @@ function EvaluationResultsScreen({
   const selectedEvaluation =
     evaluationOptions.find(({ value }) => value === evaluationType)?.label ??
     '—'
-  const selectedEvaluationDescription =
-    evaluationOptions.find(({ value }) => value === evaluationType)
-      ?.description ?? '—'
   const summaryImage =
     evaluationType === 'corporal'
       ? corporalPlanImage
@@ -645,32 +651,16 @@ function EvaluationResultsScreen({
           </p>
         </div>
 
-        <h2 className="mt-6 text-base font-bold text-slate-900">
-          Resumo da sua Avaliação
-        </h2>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          <article className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
-            <p className="text-xs font-medium text-slate-600">IMC</p>
-            <p className="mt-1 text-xl font-bold text-emerald-700">
-              {bmi.toFixed(1)}
-            </p>
-            <p className="mt-1 text-[10px] font-medium text-emerald-700">
-              {bmiStatus}
-            </p>
-          </article>
-          <article className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
-            <p className="text-xs font-medium text-slate-600">Objetivo</p>
-            <p className="mt-1 text-xs font-bold leading-tight text-slate-900">
-              {selectedGoal}
-            </p>
-          </article>
-          <article className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
-            <p className="text-xs font-medium text-slate-600">Plano</p>
-            <p className="mt-1 text-xs font-bold leading-tight text-slate-900">
-              {selectedEvaluationDescription}
-            </p>
-          </article>
-        </div>
+        <SummaryDataCard
+          answers={answers}
+          bmi={bmi}
+          bmiStatus={bmiStatus}
+          imageAlt={summaryImageAlt}
+          imageSrc={summaryImage}
+          isSenior={isSenior}
+          result={result}
+          showImage={false}
+        />
 
         <button
           className="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal-700 px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800"
