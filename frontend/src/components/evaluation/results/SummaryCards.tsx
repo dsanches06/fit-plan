@@ -218,10 +218,10 @@ export function SummaryDataCard({
             </>
           )}
         </div>
-        {showImage && (
-          <div className="flex items-end gap-4">
-            {evaluationType === 'alimentar' && (
-              <div className="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,3fr)] gap-2">
+        {showImage &&
+          (evaluationType === 'alimentar' ? (
+            <div className="grid grid-cols-4 items-stretch gap-2.5">
+              <div className="flex flex-col gap-2.5">
                 <SummaryMetric
                   label="Total de refeições"
                   value={`${MEAL_PERIOD_LABELS.length} por dia`}
@@ -232,34 +232,39 @@ export function SummaryDataCard({
                   value={`${metrics.targetCalories ?? '—'} kcal`}
                   Icon={Flame}
                 />
-                <section className="rounded-lg border border-teal-100 bg-teal-50/90 px-3 py-2">
-                  <h3 className="text-xs font-bold text-teal-900">
-                    Preferências Alimentares
-                  </h3>
-                  <ul className="mt-1.5 space-y-1">
-                    {dietarySummary.map((item) => (
-                      <li
-                        className="flex items-start gap-1.5 text-[11px] leading-tight text-slate-800"
-                        key={item}
-                      >
-                        <CheckCircle2
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
               </div>
-            )}
+              <section className="col-span-2 rounded-lg border border-teal-100 bg-teal-50/90 px-3 py-2">
+                <h3 className="text-xs font-bold text-teal-900">
+                  Preferências Alimentares
+                </h3>
+                <ul className="mt-1.5 space-y-1">
+                  {dietarySummary.map((item) => (
+                    <li
+                      className="flex items-start gap-1.5 text-[11px] leading-tight text-slate-800"
+                      key={item}
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              <img
+                alt={imageAlt}
+                className="h-full min-h-32 w-full rounded-lg object-contain"
+                src={imageSrc}
+              />
+            </div>
+          ) : (
             <img
               alt={imageAlt}
-              className="h-32 w-full max-w-[240px] shrink-0 rounded-lg object-contain"
+              className="ml-auto h-32 w-full max-w-[240px] rounded-lg object-contain"
               src={imageSrc}
             />
-          </div>
-        )}
+          ))}
       </div>
     </article>
   )
