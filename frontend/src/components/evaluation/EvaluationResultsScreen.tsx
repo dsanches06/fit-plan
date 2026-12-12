@@ -9,9 +9,9 @@ import {
   CheckCircle2,
   ClipboardList,
   Dumbbell,
+  Download,
   Footprints,
   Lightbulb,
-  Printer,
 } from 'lucide-react'
 import {
   evaluationOptions,
@@ -20,6 +20,7 @@ import {
 import alimentarPlanImage from '../../assets/plano_alimentar.png'
 import combinedPlanImage from '../../assets/plano_alimentar_corporal.png'
 import corporalPlanImage from '../../assets/plano_corporal.png'
+import { downloadPlanPdf } from '../../services/planPdfService'
 import type {
   Answers,
   EvaluationResult,
@@ -92,6 +93,14 @@ function EvaluationResultsScreen({
         ? result.mealPlan
         : result.recommendations
 
+  function handleDownload() {
+    downloadPlanPdf({
+      answers,
+      evaluationType,
+      result,
+    })
+  }
+
   return (
     <section className="flex min-h-[60vh] flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
       {/* Apresentação mobile */}
@@ -139,11 +148,11 @@ function EvaluationResultsScreen({
 
         <button
           className="mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal-700 px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800"
-          onClick={() => window.print()}
+          onClick={handleDownload}
           type="button"
         >
-          <Printer className="h-4 w-4" aria-hidden="true" />
-          Imprimir Relatório
+          <Download className="h-4 w-4" aria-hidden="true" />
+          Descarregar Plano PDF
         </button>
       </div>
 
@@ -209,11 +218,11 @@ function EvaluationResultsScreen({
                 </h1>
                 <button
                   className="inline-flex shrink-0 items-center gap-2 rounded-md bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
-                  onClick={() => window.print()}
+                  onClick={handleDownload}
                   type="button"
                 >
-                  <Printer className="h-4 w-4" aria-hidden="true" />
-                  Imprimir
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  Descarregar PDF
                 </button>
               </div>
               <p className="mt-1 text-sm text-slate-600">

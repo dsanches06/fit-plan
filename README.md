@@ -1,6 +1,6 @@
 # FitPlan AI
 
-Aplicação web para criar avaliações e planos personalizados de treino e alimentação com apoio de inteligência artificial. O utilizador poderá preencher questionários, escolher o tipo de avaliação e consultar ou imprimir o resultado.
+Aplicação web para criar avaliações e planos personalizados de treino e alimentação com apoio de inteligência artificial. O utilizador poderá preencher questionários, escolher o tipo de avaliação, consultar o resultado e descarregar o plano em PDF.
 
 > **Estado atual:** o frontend React + Vite está ligado a uma API Express em `backend/`. O backend valida os dados, calcula métricas base e coordena três etapas com Groq + Gemini.
 
@@ -39,7 +39,8 @@ fit-plan/
   3. **Objetivos e preferências:** objetivo físico e preferências alimentares.
 - Seleção de avaliação corporal, alimentar ou ambas.
 - Resultado personalizado com resumo, plano de treino, plano alimentar e recomendações.
-- Visualização e impressão do resultado.
+- Visualização do resultado e download em PDF.
+- PDF semanal com uma página corporal, uma página alimentar ou duas páginas para ambas.
 - Armazenamento inicial das respostas no `localStorage`, sem conta de utilizador ou base de dados.
 
 ## Fluxo da API
@@ -55,6 +56,7 @@ Antes da chamada à IA, o backend valida os dados com Zod e calcula IMC, BMR, ca
 ## Tecnologias
 
 - **Frontend:** React, TypeScript, Vite e Tailwind CSS.
+- **Download PDF:** jsPDF.
 - **Ícones:** Font Awesome.
 - **Backend:** Node.js, Express, CORS, dotenv e Zod.
 - **IA:** SDK oficial da Groq (`groq-sdk`) e SDK oficial do Gemini (`@google/genai`).

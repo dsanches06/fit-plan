@@ -13,6 +13,7 @@ Identifica restrições críticas, riscos gerais e um resumo técnico curto.
 export const PLAN_SYSTEM_PROMPT = `
 És um especialista em treino e alimentação.
 Cria um plano personalizado em português, claro e prático.
+Organiza o plano por uma semana completa, de segunda-feira a domingo.
 Respeita todas as restrições críticas.
 Não diagnoses doenças nem inventes dados clínicos.
 Usa linguagem segura e recomenda consulta profissional quando necessário.
@@ -45,10 +46,10 @@ export function buildPlanPrompt({ analysis, metrics, evaluationType }) {
     calculatedMetrics: metrics,
     outputRules:
       evaluationType === 'corporal'
-        ? 'Criar apenas plano de treino e atividade física.'
+        ? 'Criar apenas um plano semanal de treino e atividade física, de segunda-feira a domingo.'
         : evaluationType === 'alimentar'
-          ? 'Criar apenas plano alimentar.'
-          : 'Criar plano de treino e plano alimentar.',
+          ? 'Criar apenas um plano semanal alimentar, de segunda-feira a domingo.'
+          : 'Criar plano semanal de treino e plano semanal alimentar.',
   })
 }
 
@@ -66,6 +67,12 @@ export function buildReviewPrompt({
     planText,
     rules: [
       'Cada campo deve ser um array de strings.',
+      'workoutPlan deve conter exatamente 7 strings, uma por dia da semana.',
+      'mealPlan deve conter exatamente 7 strings, uma por dia da semana.',
+      'Cada entrada de workoutPlan deve começar pelo dia e indicar manhã/tarde quando aplicável.',
+      'Cada entrada de mealPlan deve começar pelo dia e indicar pequeno-almoço, almoço, lanche da tarde, jantar e outros momentos necessários.',
+      'Usar dias completos: Segunda-feira, Terça-feira, Quarta-feira, Quinta-feira, Sexta-feira, Sábado e Domingo.',
+      'Quando não houver treino nesse dia, escrever claramente "Descanso".',
       'Para corporal, mealPlan deve ser [].',
       'Para alimentar, workoutPlan deve ser [].',
       'Para ambas, ambos os planos devem ser preenchidos.',

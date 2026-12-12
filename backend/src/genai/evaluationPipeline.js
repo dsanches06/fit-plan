@@ -95,16 +95,16 @@ export default function createEvaluationPipeline({
       // Garante que o tipo solicitado contém o plano esperado.
       if (
         input.evaluationType !== 'alimentar' &&
-        result.workoutPlan.length === 0
+        result.workoutPlan.length !== 7
       ) {
-        throw new Error('O plano de treino ficou vazio.')
+        throw new Error('O plano de treino deve conter sete dias.')
       }
 
       if (
         input.evaluationType !== 'corporal' &&
-        result.mealPlan.length === 0
+        result.mealPlan.length !== 7
       ) {
-        throw new Error('O plano alimentar ficou vazio.')
+        throw new Error('O plano alimentar deve conter sete dias.')
       }
 
       // Inclui as métricas calculadas pelo backend na resposta final.
