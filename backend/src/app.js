@@ -8,6 +8,7 @@ import dotenv from 'dotenv'
 import express from 'express'
 import evaluationRoutes from './routes/evaluationRoutes.js'
 import { errorMiddleware } from './middlewares/errorMiddleware.js'
+import logger from './middlewares/loggerMiddleware.js'
 
 dotenv.config()
 
@@ -22,6 +23,7 @@ app.use(
   }),
 )
 app.use(express.json({ limit: '50kb' }))
+app.use(logger)
 
 /* Health check */
 app.get('/', (_req, res) => {
