@@ -3,11 +3,13 @@
  * Valida o pedido e cria uma instância única do pipeline de IA.
  */
 
-import { getAIConfig } from '../config/ai.js'
-import GeminiProvider from '../genai/GeminiProvider.js'
-import GroqProvider from '../genai/GroqProvider.js'
-import createEvaluationPipeline from '../genai/evaluationPipeline.js'
-import { evaluationSchema } from '../schemas/evaluationSchemas.js'
+import { getAIConfig } from '../config/index.js'
+import {
+  createEvaluationPipeline,
+  GeminiProvider,
+  GroqProvider,
+} from '../genai/index.js'
+import { evaluationSchema } from '../schemas/index.js'
 
 let pipeline
 

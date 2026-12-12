@@ -1,6 +1,6 @@
 /**
- * @fileoverview Prompts e construção das mensagens das três etapas da IA.
- * Os prompts exigem JSON nas etapas de análise e revisão.
+ * @fileoverview Constantes e utilitários dos prompts da IA.
+ * Mantém os textos e a construção das mensagens na pasta utils.
  */
 
 export const ANALYSIS_SYSTEM_PROMPT = `

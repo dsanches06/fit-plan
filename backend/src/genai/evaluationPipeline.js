@@ -7,9 +7,7 @@ import {
   analysisSchema,
   evaluationResultSchema,
   finalPlanSchema,
-} from '../schemas/evaluationSchemas.js'
-import { parseJsonObject } from '../utils/jsonParser.js'
-import { calculateBaseMetrics } from '../utils/baseCalculations.js'
+} from '../schemas/index.js'
 import {
   ANALYSIS_SYSTEM_PROMPT,
   PLAN_SYSTEM_PROMPT,
@@ -17,7 +15,9 @@ import {
   buildAnalysisPrompt,
   buildPlanPrompt,
   buildReviewPrompt,
-} from './prompts.js'
+  calculateBaseMetrics,
+  parseJsonObject,
+} from '../utils/index.js'
 
 // Remove a secção que não pertence ao tipo de avaliação escolhido.
 function enforceEvaluationType(result, evaluationType) {

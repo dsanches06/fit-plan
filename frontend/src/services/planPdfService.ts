@@ -4,12 +4,32 @@
  */
 
 import { jsPDF } from "jspdf";
-import { evaluationOptions, goalOptions } from "../types/evaluation.constants";
+import {
+  formatAnswer,
+  formatCalories,
+  formatGoal,
+  formatPlanType,
+  formatYesNo,
+  PLAN_PDF_BORDER,
+  PLAN_PDF_CONTENT_WIDTH,
+  PLAN_PDF_DARK,
+  PLAN_PDF_FOOD_PREFERENCE_LABELS,
+  PLAN_PDF_FREQUENCY_LABELS,
+  PLAN_PDF_GYM_FREQUENCY_LABELS,
+  PLAN_PDF_LIGHT,
+  PLAN_PDF_MARGIN,
+  PLAN_PDF_MUTED,
+  PLAN_PDF_PAGE_HEIGHT,
+  PLAN_PDF_PAGE_WIDTH,
+  PLAN_PDF_PRIMARY,
+  PLAN_PDF_SEX_LABELS,
+  PLAN_PDF_TRAINING_TYPE_LABELS,
+} from "../utils";
 import type {
   Answers,
   EvaluationResult,
   EvaluationType,
-} from "../types/evaluation";
+} from "../types";
 
 type PlanPdfRequest = {
   answers: Answers;
@@ -23,81 +43,20 @@ type PlanPage = {
   kind: "corporal" | "alimentar";
 };
 
-const PAGE_WIDTH = 210;
-const PAGE_HEIGHT = 297;
-const MARGIN = 14;
-const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
-const PRIMARY = [15, 118, 110] as const;
-const DARK = [15, 23, 42] as const;
-const MUTED = [71, 85, 105] as const;
-const LIGHT = [240, 253, 250] as const;
-const BORDER = [203, 213, 225] as const;
-
-const sexLabels: Record<string, string> = {
-  feminino: "Feminino",
-  masculino: "Masculino",
-  "nao-informado": "Prefere não informar",
-};
-
-const frequencyLabels: Record<string, string> = {
-  "0": "Nenhuma atividade",
-  "1-2": "1 a 2 vezes por semana",
-  "3-4": "3 a 4 vezes por semana",
-  "5-6": "5 a 6 vezes por semana",
-  diaria: "Todos os dias",
-};
-
-const gymFrequencyLabels: Record<string, string> = {
-  nunca: "Nunca",
-  "1-2": "1 a 2 vezes por semana",
-  "3-4": "3 a 4 vezes por semana",
-  "5+": "5 ou mais vezes por semana",
-};
-
-const trainingTypeLabels: Record<string, string> = {
-  musculacao: "Musculação",
-  cardio: "Cardio",
-  funcional: "Treino funcional",
-  yoga: "Yoga",
-  esteira: "Esteira",
-  caminhada: "Caminhada",
-  outro: "Outro",
-};
-
-const foodPreferenceLabels: Record<string, string> = {
-  "sem-restricoes": "Sem restrições",
-  vegetariana: "Vegetariana",
-  vegana: "Vegana",
-  "sem-gluten": "Sem glúten",
-  "sem-lactose": "Sem lactose",
-  outra: "Outra",
-};
-
-function formatAnswer(value: string, labels: Record<string, string>) {
-  if (!value) return "Não informado";
-  return labels[value] ?? value;
-}
-
-function formatYesNo(value: string) {
-  return value === "sim" ? "Sim" : value === "nao" ? "Não" : "Não informado";
-}
-
-function formatCalories(value: number | null) {
-  return value === null ? "Não calculado" : `${value} kcal`;
-}
-
-function formatPlanType(evaluationType: EvaluationType) {
-  return (
-    evaluationOptions.find(({ value }) => value === evaluationType)?.label ??
-    "Avaliação"
-  );
-}
-
-function formatGoal(goal: string) {
-  return (
-    goalOptions.find(({ value }) => value === goal)?.label ?? "Não informado"
-  );
-}
+const PAGE_WIDTH = PLAN_PDF_PAGE_WIDTH;
+const PAGE_HEIGHT = PLAN_PDF_PAGE_HEIGHT;
+const MARGIN = PLAN_PDF_MARGIN;
+const CONTENT_WIDTH = PLAN_PDF_CONTENT_WIDTH;
+const PRIMARY = PLAN_PDF_PRIMARY;
+const DARK = PLAN_PDF_DARK;
+const MUTED = PLAN_PDF_MUTED;
+const LIGHT = PLAN_PDF_LIGHT;
+const BORDER = PLAN_PDF_BORDER;
+const sexLabels = PLAN_PDF_SEX_LABELS;
+const frequencyLabels = PLAN_PDF_FREQUENCY_LABELS;
+const gymFrequencyLabels = PLAN_PDF_GYM_FREQUENCY_LABELS;
+const trainingTypeLabels = PLAN_PDF_TRAINING_TYPE_LABELS;
+const foodPreferenceLabels = PLAN_PDF_FOOD_PREFERENCE_LABELS;
 
 function drawHeader(pdf: jsPDF, title: string, pageNumber: number) {
   pdf.setFillColor(...PRIMARY);

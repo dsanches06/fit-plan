@@ -16,17 +16,17 @@ import {
 import {
   evaluationOptions,
   goalOptions,
-} from '../../types/evaluation.constants'
+} from '../../utils'
 import alimentarPlanImage from '../../assets/plano_alimentar.png'
 import combinedPlanImage from '../../assets/plano_alimentar_corporal.png'
 import corporalPlanImage from '../../assets/plano_corporal.png'
-import { downloadPlanPdf } from '../../services/planPdfService'
+import { downloadPlanPdf } from '../../services'
 import type {
   Answers,
   EvaluationResult,
   EvaluationType,
   ResultSection,
-} from '../../types/evaluation'
+} from '../../types'
 
 type EvaluationResultsScreenProps = {
   answers: Answers

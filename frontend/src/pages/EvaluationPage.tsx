@@ -5,22 +5,24 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import EvaluationResultsScreen from '../components/evaluation/EvaluationResultsScreen'
-import EvaluationPreparationScreen from '../components/evaluation/EvaluationPreparationScreen'
-import EvaluationTypeModal from '../components/evaluation/EvaluationTypeModal'
-import QuestionnaireForm from '../components/evaluation/QuestionnaireForm'
-import { createEvaluation } from '../services/evaluationService'
+import {
+  EvaluationPreparationScreen,
+  EvaluationResultsScreen,
+  EvaluationTypeModal,
+  QuestionnaireForm,
+} from '../components/evaluation'
+import { createEvaluation } from '../services'
 import {
   ERROR_REDIRECT_DELAY_MS,
   initialAnswers,
   PREVIEW_FAILURE_DELAY_MS,
-} from '../types/evaluation.constants'
+} from '../utils'
 import type {
   AnswerChangeHandler,
   Answers,
   EvaluationResult,
   EvaluationType,
-} from '../types/evaluation'
+} from '../types'
 
 function EvaluationPage() {
   const navigate = useNavigate()

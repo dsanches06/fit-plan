@@ -3,7 +3,7 @@
  * Encaminha o pedido ao serviço e devolve o resultado ao frontend.
  */
 
-import { evaluate } from '../services/evaluationService.js'
+import { evaluate } from '../services/index.js'
 
 export async function createEvaluation(req, res, next) {
   try {

@@ -13,8 +13,8 @@ import targetTealImage from '../../assets/dardo_azul_petroleo.png'
 import PhysicalActivityForm from './PhysicalActivityForm'
 import BodyDataForm from './BodyDataForm'
 import GoalPreferencesForm from './GoalPreferencesForm'
-import { steps } from '../../types/evaluation.constants'
-import type { AnswerChangeHandler, Answers } from '../../types/evaluation'
+import { steps } from '../../utils'
+import type { AnswerChangeHandler, Answers } from '../../types'
 
 type QuestionnaireFormProps = {
   step: number

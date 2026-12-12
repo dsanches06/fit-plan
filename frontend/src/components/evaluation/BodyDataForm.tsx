@@ -3,11 +3,11 @@
  * Recolhe idade, sexo, altura e peso com limites de validade.
  */
 
-import { fieldClassName } from '../../types/evaluation.constants'
+import { fieldClassName } from '../../utils'
 import type {
   AnswerChangeHandler,
   Answers,
-} from '../../types/evaluation'
+} from '../../types'
 
 type BodyDataFormProps = {
   answers: Answers

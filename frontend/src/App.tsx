@@ -5,9 +5,7 @@
 
 import { BrowserRouter, Route, Routes } from 'react-router'
 import MainLayout from './layouts/MainLayout'
-import AboutPage from './pages/AboutPage'
-import EvaluationPage from './pages/EvaluationPage'
-import HomePage from './pages/HomePage'
+import { AboutPage, EvaluationPage, HomePage } from './pages'
 
 function App() {
   return (

@@ -1,0 +1,7 @@
+/**
+ * @fileoverview Barrel dos utilitários e constantes do frontend.
+ */
+
+export * from './evaluation.constants'
+export * from './evaluationUtils'
+export * from './planPdf.constants'

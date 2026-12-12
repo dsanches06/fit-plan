@@ -10,8 +10,8 @@ import {
   Dumbbell,
   UserRound,
 } from 'lucide-react'
-import { evaluationOptions } from '../../types/evaluation.constants'
-import type { EvaluationType } from '../../types/evaluation'
+import { evaluationOptions } from '../../utils'
+import type { EvaluationType } from '../../types'
 
 type EvaluationTypeModalProps = {
   evaluationType: EvaluationType

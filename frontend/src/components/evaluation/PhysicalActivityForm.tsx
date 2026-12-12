@@ -4,11 +4,11 @@
  */
 
 import YesNoSelector from './YesNoSelector'
-import { fieldClassName } from '../../types/evaluation.constants'
+import { fieldClassName } from '../../utils'
 import type {
   AnswerChangeHandler,
   Answers,
-} from '../../types/evaluation'
+} from '../../types'
 
 type PhysicalActivityFormProps = {
   answers: Answers

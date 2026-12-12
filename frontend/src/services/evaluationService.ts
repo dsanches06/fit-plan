@@ -8,7 +8,7 @@ import type {
   EvaluationMetrics,
   EvaluationResult,
   EvaluationType,
-} from '../types/evaluation'
+} from '../types'
 
 type EvaluationRequest = {
   answers: Answers

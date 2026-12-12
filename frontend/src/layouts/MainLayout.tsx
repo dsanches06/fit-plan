@@ -4,9 +4,11 @@
  */
 
 import { Outlet } from 'react-router'
-import BottomNavigation from '../components/BottomNavigation'
-import Footer from '../components/Footer'
-import Header from '../components/Header'
+import {
+  BottomNavigation,
+  Footer,
+  Header,
+} from '../components'
 
 function MainLayout() {
   return (

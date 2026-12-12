@@ -7,11 +7,11 @@ import { Check, Info } from 'lucide-react'
 import {
   foodPreferenceOptions,
   goalOptions,
-} from '../../types/evaluation.constants'
+} from '../../utils'
 import type {
   AnswerChangeHandler,
   Answers,
-} from '../../types/evaluation'
+} from '../../types'
 
 type GoalPreferencesFormProps = {
   answers: Answers

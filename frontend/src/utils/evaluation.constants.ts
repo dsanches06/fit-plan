@@ -1,5 +1,6 @@
 /**
- * @fileoverview Configuração visual e dados constantes do questionário.
+ * @fileoverview Constantes visuais e dados do questionário.
+ * Mantém opções, estado inicial e tempos em um único módulo utilitário.
  */
 
 import {
@@ -9,7 +10,7 @@ import {
   Target,
   UserRound,
 } from 'lucide-react'
-import type { Answers, EvaluationType } from './evaluation'
+import type { Answers, EvaluationType } from '../types/evaluation'
 
 // Passos apresentados na barra de progresso.
 export const steps = [

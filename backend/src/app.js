@@ -6,9 +6,8 @@
 import cors from 'cors'
 import dotenv from 'dotenv'
 import express from 'express'
-import evaluationRoutes from './routes/evaluationRoutes.js'
-import { errorMiddleware } from './middlewares/errorMiddleware.js'
-import logger from './middlewares/loggerMiddleware.js'
+import { evaluationRoutes } from './routes/index.js'
+import { errorMiddleware, logger } from './middlewares/index.js'
 
 dotenv.config()
 
