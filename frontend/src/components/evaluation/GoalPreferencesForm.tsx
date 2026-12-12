@@ -153,12 +153,6 @@ function GoalPreferencesForm({
                   )
                 })}
             </div>
-            {(hasFoodAllergies || hasDiabetes) && (
-              <p className="mt-2 text-[11px] leading-relaxed text-amber-800">
-                As condições de saúde indicadas serão consideradas; por isso,
-                “Sem restrições” não está disponível.
-              </p>
-            )}
           </fieldset>
           <p className="mt-4 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-[11px] leading-relaxed text-slate-700">
             <Info
@@ -255,12 +249,6 @@ function GoalPreferencesForm({
                 )
               })}
           </div>
-          {(hasFoodAllergies || hasDiabetes) && (
-            <p className="mt-2 text-[11px] leading-relaxed text-amber-800">
-              As condições de saúde indicadas serão consideradas; por isso,
-              “Sem restrições” não está disponível.
-            </p>
-          )}
         </fieldset>
 
         <label className="block text-sm font-semibold text-slate-800">
