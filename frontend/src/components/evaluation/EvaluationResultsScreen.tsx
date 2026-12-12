@@ -124,6 +124,7 @@ function EvaluationResultsScreen({
           answers={answers}
           bmi={bmi}
           bmiStatus={bmiStatus}
+          evaluationType={evaluationType}
           Icon={evaluationType === 'corporal' ? Dumbbell : Apple}
           imageAlt={summaryImageAlt}
           imageSrc={summaryImage}
@@ -237,6 +238,7 @@ function EvaluationResultsScreen({
                   answers={answers}
                   bmi={bmi}
                   bmiStatus={bmiStatus}
+                  evaluationType={evaluationType}
                   Icon={evaluationType === 'corporal' ? Dumbbell : Apple}
                   imageAlt={summaryImageAlt}
                   imageSrc={summaryImage}
