@@ -42,6 +42,8 @@ function QuestionnaireForm({
   // Renderiza o passo atual em layouts mobile e desktop.
   const currentStep = steps[step]
   const questionnaireImage = step === 1 ? runnerImage : athleteImage
+  const mobileQuestionnaireImage =
+    step === 0 ? athleteImage : step === 1 ? runnerImage : targetImage
   const questionnaireImageClassName =
     step === 1
       ? 'pointer-events-none absolute right-8 top-0 z-0 hidden h-[82%] w-[22%] object-contain object-top opacity-20 lg:block'
@@ -101,101 +103,97 @@ function QuestionnaireForm({
         </ol>
 
         <form
-          className="flex flex-1 flex-col px-4 py-5"
+          className="relative flex min-w-0 flex-1 flex-col px-4 py-5"
           onSubmit={onSubmit}
         >
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-800">
-              {step === 2 ? (
-                <img
-                  alt=""
-                  aria-hidden="true"
-                  className="h-11 w-11 object-contain"
-                  src={targetTealImage}
-                />
-              ) : (
-                <currentStep.Icon
-                  aria-hidden="true"
-                  className="h-6 w-6"
+          <img
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 top-0 z-0 h-full w-[85%] object-contain object-right opacity-20 sm:w-[60%]"
+            src={mobileQuestionnaireImage}
+          />
+          <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-100 text-teal-800">
+                <currentStep.Icon aria-hidden="true" className="h-6 w-6" />
+              </span>
+              <div>
+                <h1 className="text-lg font-bold text-slate-900">
+                  {currentStep.title}
+                </h1>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  {currentStep.description}
+                </p>
+              </div>
+            </div>
+
+            <div className="relative z-10 mt-5">
+              {step === 0 && (
+                <BodyDataForm
+                  answers={answers}
+                  onUpdateAnswer={onUpdateAnswer}
                 />
               )}
-            </span>
-            <div>
-              <h1 className="text-lg font-bold text-slate-900">
-                {currentStep.title}
-              </h1>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                {currentStep.description}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-5">
-            {step === 0 && (
-              <BodyDataForm
-                answers={answers}
-                onUpdateAnswer={onUpdateAnswer}
-              />
-            )}
-            {step === 1 && (
-              <PhysicalActivityForm
-                answers={answers}
-                onUpdateAnswer={onUpdateAnswer}
-                onUpdateGymFrequency={onUpdateGymFrequency}
-                onUpdateHealthCondition={onUpdateHealthCondition}
-              />
-            )}
-            {step === 2 && (
-              <GoalPreferencesForm
-                answers={answers}
-                canContinue={canContinue}
-                onBack={onBack}
-                onUpdateAnswer={onUpdateAnswer}
-                onUpdateFoodPreference={onUpdateFoodPreference}
-              />
-            )}
-          </div>
-
-          {step !== 2 && (
-            <>
-              <p className="mt-5 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-[11px] leading-relaxed text-slate-700">
-                <Info
-                  aria-hidden="true"
-                  className="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
+              {step === 1 && (
+                <PhysicalActivityForm
+                  answers={answers}
+                  onUpdateAnswer={onUpdateAnswer}
+                  onUpdateGymFrequency={onUpdateGymFrequency}
+                  onUpdateHealthCondition={onUpdateHealthCondition}
                 />
-                {step === 0
-                  ? 'Estes dados serão usados para calcular o seu IMC e personalizar o seu plano.'
-                  : 'Estas informações ajudam a criar um plano seguro e eficaz.'}
-              </p>
+              )}
+              {step === 2 && (
+                <GoalPreferencesForm
+                  answers={answers}
+                  canContinue={canContinue}
+                  onBack={onBack}
+                  onUpdateAnswer={onUpdateAnswer}
+                  onUpdateFoodPreference={onUpdateFoodPreference}
+                />
+              )}
+            </div>
 
-              <div className="mt-auto grid grid-cols-2 gap-3 pt-5">
-                {step === 0 ? (
-                  <Link
-                    className="inline-flex h-11 items-center justify-center rounded-full border border-teal-700 bg-white px-4 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50"
-                    to="/"
-                  >
-                    Cancelar
-                  </Link>
-                ) : (
+            {step !== 2 && (
+              <>
+                <p className="relative z-10 mt-5 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-[11px] leading-relaxed text-slate-700">
+                  <Info
+                    aria-hidden="true"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-sky-700"
+                  />
+                  {step === 0
+                    ? 'Estes dados serão usados para calcular o seu IMC e personalizar o seu plano.'
+                    : 'Estas informações ajudam a criar um plano seguro e eficaz.'}
+                </p>
+
+                <div className="relative z-10 mt-auto grid grid-cols-2 gap-3 pt-5">
+                  {step === 0 ? (
+                    <Link
+                      className="inline-flex h-11 items-center justify-center rounded-full border border-teal-700 bg-white px-4 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50"
+                      to="/"
+                    >
+                      Cancelar
+                    </Link>
+                  ) : (
+                    <button
+                      className="inline-flex h-11 items-center justify-center rounded-full border border-teal-700 bg-white px-4 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50"
+                      onClick={onBack}
+                      type="button"
+                    >
+                      {step === 1 ? 'Anterior' : 'Voltar'}
+                    </button>
+                  )}
                   <button
-                    className="inline-flex h-11 items-center justify-center rounded-full border border-teal-700 bg-white px-4 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50"
-                    onClick={onBack}
-                    type="button"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-teal-700 px-4 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
+                    disabled={!canContinue}
+                    type="submit"
                   >
-                    {step === 1 ? 'Anterior' : 'Voltar'}
+                    Seguinte
+                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
                   </button>
-                )}
-                <button
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-teal-700 px-4 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
-                  disabled={!canContinue}
-                  type="submit"
-                >
-                  Seguinte
-                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                </button>
-              </div>
-            </>
-          )}
+                </div>
+              </>
+            )}
+          </div>
         </form>
       </section>
 
