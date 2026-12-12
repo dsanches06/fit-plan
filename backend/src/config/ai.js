@@ -18,9 +18,9 @@ export function getAIConfig() {
     groqApiKey: process.env.GROQ_API_KEY,
     geminiApiKey: process.env.GEMINI_API_KEY,
     groqAnalysisModel:
-      process.env.GROQ_ANALYSIS_MODEL || 'llama-3.1-8b-instant',
+      process.env.GROQ_ANALYSIS_MODEL || 'openai/gpt-oss-20b',
     geminiPlanModel:
-      process.env.GEMINI_PLAN_MODEL || 'gemini-2.5-flash',
+      process.env.GEMINI_PLAN_MODEL || 'gemini-3.5-flash-lite',
     groqReviewModel:
       process.env.GROQ_REVIEW_MODEL || 'openai/gpt-oss-120b',
   }

@@ -47,8 +47,8 @@ fit-plan/
 
 O utilizador preencherá os três questionários e escolherá o tipo de avaliação. A API Express recebe o JSON e coordena três etapas:
 
-1. **Groq `llama-3.1-8b-instant`:** analisa perfil, riscos e restrições.
-2. **Gemini Flash:** cria o plano detalhado de treino e/ou alimentação.
+1. **Groq `openai/gpt-oss-20b`:** analisa perfil, riscos e restrições.
+2. **Gemini `gemini-3.5-flash-lite`:** cria o plano detalhado de treino e/ou alimentação.
 3. **Groq `openai/gpt-oss-120b`:** revê o plano e devolve o JSON final.
 
 Antes da chamada à IA, o backend valida os dados com Zod e calcula IMC, BMR, calorias de manutenção e alvo.
