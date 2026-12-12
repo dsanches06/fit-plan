@@ -5,6 +5,7 @@
 
 import type {
   Answers,
+  EvaluationMetrics,
   EvaluationResult,
   EvaluationType,
 } from '../types/evaluation'
@@ -22,6 +23,28 @@ function isStringArray(value: unknown): value is string[] {
   )
 }
 
+function isNumberOrNull(value: unknown): value is number | null {
+  return value === null || (typeof value === 'number' && Number.isFinite(value))
+}
+
+function isEvaluationMetrics(value: unknown): value is EvaluationMetrics {
+  if (!value || typeof value !== 'object') return false
+
+  const metrics = value as Partial<EvaluationMetrics>
+
+  return (
+    typeof metrics.bmi === 'number' &&
+    Number.isFinite(metrics.bmi) &&
+    typeof metrics.bmiStatus === 'string' &&
+    isNumberOrNull(metrics.bmr) &&
+    typeof metrics.activityFactor === 'number' &&
+    Number.isFinite(metrics.activityFactor) &&
+    isNumberOrNull(metrics.maintenanceCalories) &&
+    isNumberOrNull(metrics.targetCalories) &&
+    typeof metrics.isSenior === 'boolean'
+  )
+}
+
 // Garante que o resultado contém os três campos usados pelo frontend.
 function isEvaluationResult(value: unknown): value is EvaluationResult {
   if (!value || typeof value !== 'object') return false
@@ -31,7 +54,8 @@ function isEvaluationResult(value: unknown): value is EvaluationResult {
   return (
     isStringArray(result.workoutPlan) &&
     isStringArray(result.mealPlan) &&
-    isStringArray(result.recommendations)
+    isStringArray(result.recommendations) &&
+    isEvaluationMetrics(result.metrics)
   )
 }
 

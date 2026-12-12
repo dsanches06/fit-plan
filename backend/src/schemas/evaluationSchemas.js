@@ -54,3 +54,19 @@ export const finalPlanSchema = z.object({
   mealPlan: z.array(z.string().trim().min(1)),
   recommendations: z.array(z.string().trim().min(1)).min(1),
 })
+
+// Métricas calculadas localmente antes das chamadas à IA.
+export const metricsSchema = z.object({
+  bmi: z.number().finite(),
+  bmiStatus: z.string().trim().min(1),
+  bmr: z.number().finite().nullable(),
+  activityFactor: z.number().finite(),
+  maintenanceCalories: z.number().finite().nullable(),
+  targetCalories: z.number().finite().nullable(),
+  isSenior: z.boolean(),
+})
+
+// Contrato completo devolvido ao frontend.
+export const evaluationResultSchema = finalPlanSchema.extend({
+  metrics: metricsSchema,
+})

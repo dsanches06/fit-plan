@@ -22,10 +22,21 @@ export type EvaluationType = 'corporal' | 'alimentar' | 'ambas'
 
 export type ResultSection = 'resumo' | 'treino' | 'alimentar' | 'recomendacoes'
 
+export type EvaluationMetrics = {
+  bmi: number
+  bmiStatus: string
+  bmr: number | null
+  activityFactor: number
+  maintenanceCalories: number | null
+  targetCalories: number | null
+  isSenior: boolean
+}
+
 export type EvaluationResult = {
   workoutPlan: string[]
   mealPlan: string[]
   recommendations: string[]
+  metrics: EvaluationMetrics
 }
 
 export type AnswerChangeHandler = (

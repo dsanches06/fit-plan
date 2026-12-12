@@ -5,6 +5,7 @@
 
 import {
   analysisSchema,
+  evaluationResultSchema,
   finalPlanSchema,
 } from '../schemas/evaluationSchemas.js'
 import { parseJsonObject } from '../utils/jsonParser.js'
@@ -106,7 +107,11 @@ export default function createEvaluationPipeline({
         throw new Error('O plano alimentar ficou vazio.')
       }
 
-      return result
+      // Inclui as métricas calculadas pelo backend na resposta final.
+      return evaluationResultSchema.parse({
+        ...result,
+        metrics,
+      })
     },
   }
 }

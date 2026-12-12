@@ -40,11 +40,8 @@ function EvaluationResultsScreen({
 }: EvaluationResultsScreenProps) {
   const [activeSection, setActiveSection] = useState<ResultSection>('resumo')
 
-  // Métricas derivadas dos dados enviados ao backend.
-  const height = Number(answers.height)
-  const weight = Number(answers.weight)
-  const bodyMassIndex = weight / (height / 100) ** 2
-  const isSenior = Number(answers.age) > 65
+  // Métricas calculadas e validadas pelo backend.
+  const { bmi, bmiStatus, isSenior } = result.metrics
   const selectedGoal =
     goalOptions.find(({ value }) => value === answers.goal)?.label ?? '—'
   const selectedEvaluation =
@@ -65,16 +62,6 @@ function EvaluationResultsScreen({
       : evaluationType === 'alimentar'
         ? 'Plano alimentar'
         : 'Plano alimentar e corporal'
-  const bodyMassIndexStatus = !Number.isFinite(bodyMassIndex)
-    ? '—'
-    : bodyMassIndex < 18.5
-      ? 'Abaixo do peso'
-      : bodyMassIndex <= 24.9
-        ? 'Peso saudável'
-        : bodyMassIndex <= 29.9
-          ? 'Excesso de peso'
-          : 'Obesidade'
-
   // Secções disponíveis dependem do tipo de avaliação escolhido.
   const sections = [
     { id: 'resumo' as const, label: 'Resumo', Icon: ClipboardList },
@@ -130,12 +117,10 @@ function EvaluationResultsScreen({
           <article className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
             <p className="text-xs font-medium text-slate-600">IMC</p>
             <p className="mt-1 text-xl font-bold text-emerald-700">
-              {Number.isFinite(bodyMassIndex)
-                ? bodyMassIndex.toFixed(1)
-                : '—'}
+              {bmi.toFixed(1)}
             </p>
             <p className="mt-1 text-[10px] font-medium text-emerald-700">
-              {bodyMassIndexStatus}
+              {bmiStatus}
             </p>
           </article>
           <article className="rounded-xl border border-slate-200 bg-white p-3 text-center shadow-sm">
@@ -240,9 +225,7 @@ function EvaluationResultsScreen({
                   <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                     <p className="text-sm font-medium text-slate-500">IMC</p>
                     <p className="mt-1 text-2xl font-bold text-slate-900">
-                      {Number.isFinite(bodyMassIndex)
-                        ? bodyMassIndex.toFixed(1)
-                        : '—'}
+                      {bmi.toFixed(1)}
                     </p>
                   </article>
                   <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">

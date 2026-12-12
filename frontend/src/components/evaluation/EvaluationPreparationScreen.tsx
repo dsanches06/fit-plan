@@ -1,6 +1,6 @@
 /**
  * @fileoverview Ecrã exibido enquanto o backend gera a avaliação.
- * Apresenta progresso e uma mensagem de erro com redirecionamento.
+ * Apresenta um estado de espera e uma mensagem de erro com redirecionamento.
  */
 
 import { Brain, Check } from 'lucide-react'
@@ -27,7 +27,7 @@ function EvaluationPreparationScreen({
           {redirectSeconds} segundos.
         </div>
       )}
-      {/* Indicador visual das etapas da IA */}
+      {/* Estado de espera da resposta completa do backend */}
       <div
         className="flex flex-1 flex-col items-center justify-center text-center"
         role="status"
@@ -46,8 +46,8 @@ function EvaluationPreparationScreen({
           A sua avaliação está a ser preparada...
         </h1>
         <p className="mx-auto mt-2 max-w-2xl text-justify text-sm leading-relaxed text-slate-700">
-          Os nossos agentes de IA vão analisar as suas respostas e preparar o
-          seu plano personalizado.
+          A IA está a analisar as suas respostas e a preparar o seu plano
+          personalizado.
         </p>
         <ol
           className="mx-auto mt-8 flex w-full max-w-2xl"
