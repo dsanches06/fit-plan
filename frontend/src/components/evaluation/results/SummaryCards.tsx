@@ -7,6 +7,7 @@ import {
   Activity,
   Apple,
   CalendarDays,
+  CheckCircle2,
   ClipboardList,
   Dumbbell,
   Flame,
@@ -20,7 +21,11 @@ import {
 } from 'lucide-react'
 import alimentarPlanImage from '../../../assets/plano_alimentar.png'
 import corporalPlanImage from '../../../assets/plano_corporal.png'
-import { foodPreferenceOptions } from '../../../utils'
+import {
+  foodPreferenceOptions,
+  getMealPlanHighlight,
+  MEAL_PERIOD_LABELS,
+} from '../../../utils'
 import type { Answers, EvaluationResult } from '../../../types'
 
 type SummaryMetricProps = {
@@ -224,10 +229,13 @@ export function CombinedSummaryCards({
         foodPreferenceOptions.find((option) => option.value === value)?.label ??
         value,
     )
-    .join(', ')
+  const dietaryHighlights = [
+    ...new Set(result.mealPlan.map(getMealPlanHighlight)),
+  ]
+  const dietarySummary = [...selectedPreferences, ...dietaryHighlights]
 
   return (
-    <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:items-start">
+    <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:items-stretch">
       <article className="relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <header className="flex items-center gap-3 bg-teal-800 px-4 py-3 text-white">
           <Dumbbell className="h-5 w-5" aria-hidden="true" />
@@ -235,54 +243,56 @@ export function CombinedSummaryCards({
             Plano Corporal Personalizado
           </h2>
         </header>
-        <div className="relative p-4">
-          <img
-            alt="Plano corporal"
-            className="pointer-events-none absolute right-2 top-1/2 z-0 h-28 w-full max-w-[220px] -translate-y-1/2 object-contain opacity-70"
-            src={corporalPlanImage}
-          />
-          <div className="relative z-10 grid grid-cols-3 gap-2">
-            <SummaryMetric
-              label="Tipo de plano"
-              value={selectedEvaluation}
-              Icon={ClipboardList}
+        <div className="relative flex-1 p-4">
+          <div className="relative">
+            <img
+              alt="Plano corporal"
+              className="pointer-events-none absolute -right-6 -bottom-2 z-0 h-28 w-full max-w-[220px] object-contain opacity-70"
+              src={corporalPlanImage}
             />
-            <SummaryMetric
-              label="Objetivo"
-              value={selectedGoal}
-              Icon={Target}
-            />
-            <SummaryMetric
-              label="IMC"
-              value={bmi.toFixed(1)}
-              detail={bmiStatus}
-              Icon={HeartPulse}
-            />
-            <SummaryMetric
-              label="Calorias alvo"
-              value={`${metrics.targetCalories ?? '—'} kcal`}
-              Icon={Flame}
-            />
-            <SummaryMetric
-              label="BMR"
-              value={`${metrics.bmr ?? '—'} kcal`}
-              Icon={Gauge}
-            />
-            <SummaryMetric
-              label="Manutenção"
-              value={`${metrics.maintenanceCalories ?? '—'} kcal`}
-              Icon={Flame}
-            />
-            <SummaryMetric
-              label="Fator atividade"
-              value={metrics.activityFactor.toFixed(2)}
-              Icon={Activity}
-            />
-            <SummaryMetric
-              label="Perfil"
-              value={isSenior ? 'Sénior' : 'Adulto'}
-              Icon={UserRound}
-            />
+            <div className="relative z-10 grid grid-cols-3 gap-2">
+              <SummaryMetric
+                label="Tipo de plano"
+                value={selectedEvaluation}
+                Icon={ClipboardList}
+              />
+              <SummaryMetric
+                label="Objetivo"
+                value={selectedGoal}
+                Icon={Target}
+              />
+              <SummaryMetric
+                label="IMC"
+                value={bmi.toFixed(1)}
+                detail={bmiStatus}
+                Icon={HeartPulse}
+              />
+              <SummaryMetric
+                label="Calorias alvo"
+                value={`${metrics.targetCalories ?? '—'} kcal`}
+                Icon={Flame}
+              />
+              <SummaryMetric
+                label="BMR"
+                value={`${metrics.bmr ?? '—'} kcal`}
+                Icon={Gauge}
+              />
+              <SummaryMetric
+                label="Manutenção"
+                value={`${metrics.maintenanceCalories ?? '—'} kcal`}
+                Icon={Flame}
+              />
+              <SummaryMetric
+                label="Fator atividade"
+                value={metrics.activityFactor.toFixed(2)}
+                Icon={Activity}
+              />
+              <SummaryMetric
+                label="Perfil"
+                value={isSenior ? 'Sénior' : 'Adulto'}
+                Icon={UserRound}
+              />
+            </div>
           </div>
         </div>
       </article>
@@ -294,12 +304,7 @@ export function CombinedSummaryCards({
             Plano Alimentar Personalizado
           </h2>
         </header>
-        <div className="relative p-4">
-          <img
-            alt="Plano alimentar"
-            className="pointer-events-none absolute right-2 top-1/2 z-0 h-28 w-full max-w-[220px] -translate-y-1/2 object-contain opacity-70"
-            src={alimentarPlanImage}
-          />
+        <div className="relative flex-1 p-4">
           <div className="relative z-10 grid grid-cols-3 gap-2">
             <SummaryMetric
               label="Tipo de plano"
@@ -307,8 +312,8 @@ export function CombinedSummaryCards({
               Icon={ClipboardList}
             />
             <SummaryMetric
-              label="Dias do plano"
-              value={`${result.mealPlan.length} dias`}
+              label="Total de refeições"
+              value={`${MEAL_PERIOD_LABELS.length} por dia`}
               Icon={CalendarDays}
             />
             <SummaryMetric
@@ -316,11 +321,33 @@ export function CombinedSummaryCards({
               value={`${metrics.targetCalories ?? '—'} kcal`}
               Icon={Flame}
             />
-            <SummaryMetric
-              label="Preferências"
-              value={selectedPreferences || 'Não informado'}
-              Icon={Apple}
-            />
+            <section className="relative z-10 col-span-3 grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-end gap-2 pt-1">
+              <div>
+                <h3 className="text-sm font-bold text-teal-900">
+                  Preferências Alimentares
+                </h3>
+                <ul className="mt-2 space-y-1.5">
+                  {dietarySummary.map((item) => (
+                    <li
+                      className="flex items-start gap-1.5 text-xs leading-tight text-slate-800"
+                      key={item}
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <img
+                alt=""
+                aria-hidden="true"
+                className="h-28 w-full self-end object-contain object-bottom opacity-90"
+                src={alimentarPlanImage}
+              />
+            </section>
           </div>
         </div>
       </article>

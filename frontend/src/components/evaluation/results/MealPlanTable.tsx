@@ -10,6 +10,7 @@ import {
   Salad,
   Star,
 } from 'lucide-react'
+import { getMealPlanHighlight, MEAL_PERIOD_LABELS } from '../../../utils'
 
 type MealPlanTableProps = {
   entries: string[]
@@ -31,13 +32,6 @@ const weekDays = [
   'Domingo',
 ]
 
-const mealLabels = [
-  'Pequeno-almoço',
-  'Almoço',
-  'Lanche',
-  'Jantar',
-]
-
 const mealIcons = [Apple, Salad, Apple, Apple]
 
 // Extrai os momentos alimentares de uma entrada semanal da IA.
@@ -51,7 +45,7 @@ function parseMealDay(entry: string, index: number): MealDay {
     .map((part) => part.trim())
     .filter(Boolean)
 
-  const meals = mealLabels.map((label) => {
+  const meals = MEAL_PERIOD_LABELS.map((label) => {
     const exact = parts.find((part) =>
       part.toLowerCase().startsWith(label.toLowerCase()),
     )
@@ -62,18 +56,7 @@ function parseMealDay(entry: string, index: number): MealDay {
     return withoutLabel || 'Não informado'
   })
 
-  const lowerContent = content.toLowerCase()
-  const highlight = lowerContent.includes('hidrata')
-    ? 'Hidratação'
-    : lowerContent.includes('proteína')
-      ? 'Proteína de qualidade'
-      : lowerContent.includes('fruta')
-        ? 'Mais frutas e vegetais'
-        : lowerContent.includes('equilibr')
-          ? 'Refeições equilibradas'
-          : 'Plano equilibrado'
-
-  return { day, meals, highlight }
+  return { day, meals, highlight: getMealPlanHighlight(content) }
 }
 
 // Mostra o plano alimentar como uma tabela semanal responsiva.
@@ -100,7 +83,7 @@ export function MealPlanTable({ entries }: MealPlanTableProps) {
                   Dia da Semana
                 </span>
               </th>
-              {mealLabels.map((label, index) => (
+              {MEAL_PERIOD_LABELS.map((label, index) => (
                 <th
                   className="w-[17.5%] border border-teal-100 px-2 py-3 text-[9px]"
                   key={label}
@@ -136,7 +119,7 @@ export function MealPlanTable({ entries }: MealPlanTableProps) {
                 {meals.map((meal, mealIndex) => (
                   <td
                     className="border border-slate-200 px-2 py-2 align-top text-[11px] leading-tight text-slate-700"
-                    key={`${day}-${mealLabels[mealIndex]}`}
+                    key={`${day}-${MEAL_PERIOD_LABELS[mealIndex]}`}
                   >
                     {meal}
                   </td>

@@ -4,5 +4,6 @@
 
 export * from './evaluation.constants'
 export * from './evaluationUtils'
+export * from './mealPlanUtils'
 export * from './planPdf.constants'
 export * from './recommendationUtils'
