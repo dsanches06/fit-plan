@@ -41,6 +41,53 @@ type EvaluationResultsScreenProps = {
   result: EvaluationResult
 }
 
+// Apresenta os dados principais numa única carta para avaliações individuais.
+function SummaryDataCard({
+  answers,
+  result,
+  bmi,
+  bmiStatus,
+  isSenior,
+  imageSrc,
+  imageAlt,
+}: SummaryDataCardProps) {
+  const { metrics } = result
+
+  return (
+    <article className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <header className="flex items-center gap-3 bg-teal-800 px-4 py-3 text-white">
+        <ClipboardList className="h-5 w-5" aria-hidden="true" />
+        <h2 className="text-base font-bold">Resumo dos seus dados</h2>
+      </header>
+
+      <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_240px]">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <SummaryMetric label="Idade" value={`${answers.age} anos`} />
+          <SummaryMetric label="Altura" value={`${answers.height} cm`} />
+          <SummaryMetric label="Peso atual" value={`${answers.weight} kg`} />
+          <SummaryMetric
+            label="IMC"
+            value={`${bmi.toFixed(1)} · ${bmiStatus}`}
+          />
+          <SummaryMetric
+            label="Calorias alvo"
+            value={`${metrics.targetCalories ?? '—'} kcal`}
+          />
+          <SummaryMetric
+            label="Perfil"
+            value={isSenior ? 'Sénior' : 'Adulto'}
+          />
+        </div>
+        <img
+          alt={imageAlt}
+          className="h-full min-h-40 w-full rounded-lg object-contain"
+          src={imageSrc}
+        />
+      </div>
+    </article>
+  )
+}
+
 type SummaryMetricProps = {
   label: string
   value: string
@@ -66,6 +113,16 @@ type CombinedSummaryCardsProps = {
   bmi: number
   bmiStatus: string
   isSenior: boolean
+}
+
+type SummaryDataCardProps = {
+  answers: Answers
+  result: EvaluationResult
+  bmi: number
+  bmiStatus: string
+  isSenior: boolean
+  imageSrc: string
+  imageAlt: string
 }
 
 type WorkoutPlanTableProps = {
@@ -709,37 +766,15 @@ function EvaluationResultsScreen({
                   selectedGoal={selectedGoal}
                 />
               ) : (
-                <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_240px]">
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                      <p className="text-sm font-medium text-slate-500">IMC</p>
-                      <p className="mt-1 text-2xl font-bold text-slate-900">
-                        {bmi.toFixed(1)}
-                      </p>
-                    </article>
-                    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                      <p className="text-sm font-medium text-slate-500">
-                        Objetivo
-                      </p>
-                      <p className="mt-1 text-lg font-bold text-slate-900">
-                        {selectedGoal}
-                      </p>
-                    </article>
-                    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                      <p className="text-sm font-medium text-slate-500">
-                        Tipo de avaliação
-                      </p>
-                      <p className="mt-1 text-lg font-bold text-slate-900">
-                        {selectedEvaluation}
-                      </p>
-                    </article>
-                  </div>
-                  <img
-                    alt={summaryImageAlt}
-                    className="h-full min-h-40 w-full rounded-xl object-contain"
-                    src={summaryImage}
-                  />
-                </div>
+                <SummaryDataCard
+                  answers={answers}
+                  bmi={bmi}
+                  bmiStatus={bmiStatus}
+                  imageAlt={summaryImageAlt}
+                  imageSrc={summaryImage}
+                  isSenior={isSenior}
+                  result={result}
+                />
               )}
             </div>
           ) : activeSection === 'treino' ? (
