@@ -10,7 +10,7 @@ export default function BottomNavigation() {
   return (
     <nav
       aria-label="Navegação mobile"
-      className="fixed inset-x-0 bottom-0 z-50 flex h-[68px] items-stretch justify-around gap-1 border-t border-emerald-950/10 bg-white/95 px-2 pt-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_22px_rgb(15_23_42_/_0.12)] backdrop-blur-md sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 flex h-[68px] items-stretch justify-around gap-1 border-t border-emerald-950/10 bg-white/95 px-2 pt-2 pb-[env(safe-area-inset-bottom)] font-sans shadow-[0_-6px_22px_rgb(15_23_42_/_0.12)] backdrop-blur-md sm:hidden"
     >
       {navigationItems.map(({ to, label, Icon }) => (
         <NavLink

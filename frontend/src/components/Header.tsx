@@ -21,7 +21,7 @@ export default function Header() {
         </Link>
 
         <nav
-          className="hidden items-center gap-2.5 whitespace-nowrap text-[11px] sm:flex sm:justify-self-center sm:gap-8 sm:text-xs"
+          className="hidden items-center gap-2.5 whitespace-nowrap font-sans text-[11px] sm:flex sm:justify-self-center sm:gap-8 sm:text-xs"
           aria-label="Navegação principal"
         >
           {navigationItems.map(({ to, label, Icon }) => (
