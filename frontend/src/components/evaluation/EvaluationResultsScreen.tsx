@@ -16,6 +16,7 @@ import {
   Lightbulb,
   Salad,
   Sparkles,
+  Star,
 } from 'lucide-react'
 import {
   evaluationOptions,
@@ -355,18 +356,33 @@ function MealPlanTable({ entries }: MealPlanTableProps) {
           <thead>
             <tr className="bg-teal-50 text-xs font-bold uppercase tracking-wide text-teal-900">
               <th className="w-[16%] border border-teal-100 px-2 py-3 text-[9px]">
-                Dia da Semana
+                <span className="flex items-center justify-center gap-1">
+                  <CalendarDays
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  Dia da Semana
+                </span>
               </th>
-              {mealLabels.map((label) => (
+              {mealLabels.map((label, index) => (
                 <th
                   className="w-[17.5%] border border-teal-100 px-2 py-3 text-[9px]"
                   key={label}
                 >
-                  {label}
+                  <span className="flex items-center justify-center gap-1">
+                    {createElement(mealIcons[index], {
+                      className: 'h-4 w-4 shrink-0',
+                      'aria-hidden': true,
+                    })}
+                    {label}
+                  </span>
                 </th>
               ))}
               <th className="w-[14%] border border-teal-100 px-2 py-3 text-[9px]">
-                Destaques
+                <span className="flex items-center justify-center gap-1">
+                  <Star className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Destaques
+                </span>
               </th>
             </tr>
           </thead>
@@ -377,32 +393,16 @@ function MealPlanTable({ entries }: MealPlanTableProps) {
                 key={`${day}-${index}`}
               >
                 <td className="border border-slate-200 px-2 py-2 align-middle">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-800">
-                      <CalendarDays className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <span className="text-sm font-bold text-slate-900">
-                      {day}
-                    </span>
-                  </div>
+                  <span className="text-sm font-bold text-slate-900">
+                    {day}
+                  </span>
                 </td>
                 {meals.map((meal, mealIndex) => {
-                  const MealIcon = mealIcons[mealIndex]
-
                   return (
                     <td
                       className="border border-slate-200 px-2 py-2 align-top text-[11px] leading-tight text-slate-700"
                       key={`${day}-${mealLabels[mealIndex]}`}
                     >
-                      <div className="mb-1 flex items-center gap-1 text-teal-800">
-                        <MealIcon
-                          className="h-4 w-4 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span className="text-[9px] font-bold uppercase">
-                          {mealLabels[mealIndex]}
-                        </span>
-                      </div>
                       {meal}
                     </td>
                   )
