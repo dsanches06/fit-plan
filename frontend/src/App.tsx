@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Configuração das rotas principais do FitPlan.
+ * Todas as páginas partilham o layout comum com cabeçalho e navegação.
+ */
+
 import { BrowserRouter, Route, Routes } from 'react-router'
 import MainLayout from './layouts/MainLayout'
 import AboutPage from './pages/AboutPage'

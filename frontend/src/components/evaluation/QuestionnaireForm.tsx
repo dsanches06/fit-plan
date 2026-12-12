@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Estrutura visual do questionário em três etapas.
+ * Renderiza versões mobile e desktop com os mesmos componentes de formulário.
+ */
+
 import type { FormEventHandler } from 'react'
 import { ArrowLeft, ArrowRight, Check, Info } from 'lucide-react'
 import { Link } from 'react-router'
@@ -43,6 +48,7 @@ function QuestionnaireForm({
 
   return (
     <>
+      {/* Layout mobile */}
       <section className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 shadow-lg lg:hidden">
         <ol
           aria-label="Etapas do questionário"
@@ -192,6 +198,7 @@ function QuestionnaireForm({
         </form>
       </section>
 
+      {/* Layout desktop */}
       <section
         className={`relative hidden ${
           step === 2 ? 'min-h-[62vh]' : 'min-h-[68vh]'

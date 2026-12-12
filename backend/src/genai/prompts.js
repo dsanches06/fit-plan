@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Prompts e construção das mensagens das três etapas da IA.
+ * Os prompts exigem JSON nas etapas de análise e revisão.
+ */
+
 export const ANALYSIS_SYSTEM_PROMPT = `
 És um assistente de análise fitness.
 Analisa os dados recebidos e devolve apenas JSON válido.
@@ -20,6 +25,7 @@ Devolve apenas JSON válido, sem markdown.
 Não inventes dados e não acrescentes diagnóstico médico.
 `
 
+// Monta o pedido de análise com os dados validados e métricas calculadas.
 export function buildAnalysisPrompt({ answers, metrics, evaluationType }) {
   return JSON.stringify({
     task: 'Analisar o perfil e devolver JSON com profileSummary, criticalRestrictions e riskFlags.',
@@ -29,6 +35,7 @@ export function buildAnalysisPrompt({ answers, metrics, evaluationType }) {
   })
 }
 
+// Entrega ao Gemini apenas o resumo técnico necessário para criar o plano.
 export function buildPlanPrompt({ analysis, metrics, evaluationType }) {
   return JSON.stringify({
     task:
@@ -45,6 +52,7 @@ export function buildPlanPrompt({ analysis, metrics, evaluationType }) {
   })
 }
 
+// Dá ao modelo revisor o plano gerado e as restrições críticas.
 export function buildReviewPrompt({
   planText,
   criticalRestrictions,

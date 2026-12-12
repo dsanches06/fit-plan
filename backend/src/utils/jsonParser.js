@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Utilitário para ler objetos JSON devolvidos pelos modelos.
+ * Também aceita respostas envolvidas em blocos de código Markdown.
+ */
+
 export function parseJsonObject(text, label) {
   if (!text || typeof text !== 'string') {
     throw new Error(`${label} não devolveu conteúdo JSON.`)
@@ -5,6 +10,7 @@ export function parseJsonObject(text, label) {
 
   let cleaned = text.trim()
 
+  // Remove o bloco ```json/``` caso o modelo o inclua.
   if (cleaned.startsWith('```')) {
     cleaned = cleaned
       .replace(/^```(?:json)?/i, '')

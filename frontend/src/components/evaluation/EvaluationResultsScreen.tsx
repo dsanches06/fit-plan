@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Ecrã de apresentação do plano personalizado.
+ * Mostra resumo, treino, alimentação e recomendações em layouts responsivos.
+ */
+
 import { useState } from 'react'
 import {
   Apple,
@@ -34,6 +39,8 @@ function EvaluationResultsScreen({
   result,
 }: EvaluationResultsScreenProps) {
   const [activeSection, setActiveSection] = useState<ResultSection>('resumo')
+
+  // Métricas derivadas dos dados enviados ao backend.
   const height = Number(answers.height)
   const weight = Number(answers.weight)
   const bodyMassIndex = weight / (height / 100) ** 2
@@ -67,6 +74,8 @@ function EvaluationResultsScreen({
         : bodyMassIndex <= 29.9
           ? 'Excesso de peso'
           : 'Obesidade'
+
+  // Secções disponíveis dependem do tipo de avaliação escolhido.
   const sections = [
     { id: 'resumo' as const, label: 'Resumo', Icon: ClipboardList },
     ...(evaluationType !== 'alimentar'
@@ -98,6 +107,7 @@ function EvaluationResultsScreen({
 
   return (
     <section className="flex min-h-[60vh] flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
+      {/* Apresentação mobile */}
       <div className="flex flex-1 flex-col px-4 py-6 lg:hidden">
         <div className="text-center" role="status">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-white">
@@ -152,6 +162,7 @@ function EvaluationResultsScreen({
         </button>
       </div>
 
+      {/* Apresentação desktop com navegação lateral */}
       <div className="hidden min-h-0 flex-1 lg:flex">
         <aside className="w-44 shrink-0 border-r border-slate-200 bg-slate-50 p-3 sm:w-52 sm:p-4">
           <nav aria-label="Secções do resultado" className="space-y-1">

@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Página sobre o FitPlan e a tecnologia usada.
+ */
+
 import {
   BrainCircuit,
   ClipboardCheck,

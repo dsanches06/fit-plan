@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Ecrã exibido enquanto o backend gera a avaliação.
+ * Apresenta progresso e uma mensagem de erro com redirecionamento.
+ */
+
 import { Brain, Check } from 'lucide-react'
 
 type EvaluationPreparationScreenProps = {
@@ -11,6 +16,7 @@ function EvaluationPreparationScreen({
 }: EvaluationPreparationScreenProps) {
   return (
     <div className="relative flex min-h-[60vh] flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-blue-50 p-6 shadow-md sm:p-10">
+      {/* Aviso mostrado quando a API falha */}
       {hasError && (
         <div
           className="absolute left-1/2 top-4 z-20 w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 shadow-lg"
@@ -21,6 +27,7 @@ function EvaluationPreparationScreen({
           {redirectSeconds} segundos.
         </div>
       )}
+      {/* Indicador visual das etapas da IA */}
       <div
         className="flex flex-1 flex-col items-center justify-center text-center"
         role="status"

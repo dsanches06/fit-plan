@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Página inicial do FitPlan.
+ * Apresenta o propósito da aplicação e ligações para a avaliação e sobre.
+ */
+
 import {
   BrainCircuit,
   CirclePlay,

@@ -1,7 +1,14 @@
+/**
+ * @fileoverview Schemas Zod para validar o pedido e as respostas dos modelos.
+ * A validação ocorre antes e depois das chamadas à IA.
+ */
+
 import { z } from 'zod'
 
+// Campos opcionais são normalizados para uma string vazia.
 const optionalText = z.string().trim().optional().default('')
 
+// Contrato recebido pelo frontend.
 export const evaluationSchema = z.object({
   answers: z.object({
     age: z.coerce.number().int().min(18).max(80),
@@ -34,12 +41,14 @@ export const evaluationSchema = z.object({
   evaluationType: z.enum(['corporal', 'alimentar', 'ambas']),
 })
 
+// Contrato da primeira etapa: análise do perfil pelo Groq.
 export const analysisSchema = z.object({
   profileSummary: z.string().trim().min(1),
   criticalRestrictions: z.array(z.string().trim().min(1)),
   riskFlags: z.array(z.string().trim().min(1)),
 })
 
+// Contrato da resposta final enviada ao frontend.
 export const finalPlanSchema = z.object({
   workoutPlan: z.array(z.string().trim().min(1)),
   mealPlan: z.array(z.string().trim().min(1)),

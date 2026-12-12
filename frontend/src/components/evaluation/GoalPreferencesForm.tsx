@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Terceira etapa do questionário.
+ * Recolhe objetivo, preferências alimentares e comentário opcional.
+ */
+
 import { Check, Info } from 'lucide-react'
 import {
   foodPreferenceOptions,
@@ -23,6 +28,7 @@ function GoalPreferencesForm({
   onUpdateAnswer,
   onUpdateFoodPreference,
 }: GoalPreferencesFormProps) {
+  // Estes valores controlam opções incompatíveis e mensagens de restrição.
   const hasFoodAllergies = answers.healthConditions.includes('Alergias')
   const hasDiabetes = answers.healthConditions.includes('Diabetes')
   const hasNoDietaryRestrictions =
@@ -35,6 +41,7 @@ function GoalPreferencesForm({
   )
   return (
     <div className="grid gap-5">
+      {/* Objetivos disponíveis */}
       <fieldset className="min-w-0 max-w-[860px]">
         <legend className="sr-only">
           Qual é o seu principal objetivo? *
@@ -92,6 +99,7 @@ function GoalPreferencesForm({
         </div>
       </fieldset>
 
+      {/* Layout desktop */}
       <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-x-6 lg:grid">
         <div className="min-w-0">
           <fieldset>
@@ -194,6 +202,7 @@ function GoalPreferencesForm({
         </button>
       </div>
 
+      {/* Layout mobile */}
       <div className="grid gap-4 lg:hidden">
         <fieldset>
           <legend className="text-sm font-semibold text-slate-800">

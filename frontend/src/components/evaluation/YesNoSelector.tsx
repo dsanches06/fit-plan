@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Seletor reutilizável para perguntas com resposta Sim/Não.
+ */
+
 type YesNoValue = 'sim' | 'nao' | ''
 
 type YesNoSelectorProps = {

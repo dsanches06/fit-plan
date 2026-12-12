@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Segunda etapa do questionário.
+ * Recolhe atividade física, frequência, condições e suplementos.
+ */
+
 import YesNoSelector from './YesNoSelector'
 import { fieldClassName } from '../../types/evaluation.constants'
 import type {
@@ -18,6 +23,7 @@ function PhysicalActivityForm({
   onUpdateGymFrequency,
   onUpdateHealthCondition,
 }: PhysicalActivityFormProps) {
+  // Quando não pratica atividade, a frequência semanal fica desativada.
   const doesNotPracticeSport = answers.practicesSport === 'nao'
 
   return (

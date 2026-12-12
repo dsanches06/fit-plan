@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Modal para escolher corporal, alimentar ou ambas.
+ * Ajusta a descrição corporal para utilizadores com mais de 65 anos.
+ */
+
 import {
   Apple,
   ArrowRight,
@@ -23,6 +28,7 @@ function EvaluationTypeModal({
   onCancel,
   onProceed,
 }: EvaluationTypeModalProps) {
+  // Utilizadores séniores recebem uma descrição de atividade mais leve.
   const options = evaluationOptions.map((option) => {
     if (!isSenior || option.value === 'alimentar') {
       return option

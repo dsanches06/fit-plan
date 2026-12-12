@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Itens reutilizados pela navegação desktop e mobile.
+ */
+
 import { House, Info } from 'lucide-react'
 
 const navigationItems = [

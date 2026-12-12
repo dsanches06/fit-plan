@@ -1,3 +1,9 @@
+/**
+ * @fileoverview Cálculos determinísticos feitos antes de chamar a IA.
+ * Reduz tokens e evita que os modelos recalculem métricas básicas.
+ */
+
+// Define o fator de atividade usado na estimativa de calorias.
 function getActivityFactor(answers) {
   if (answers.practicesSport === 'nao') {
     return 1.2
@@ -17,6 +23,7 @@ function getActivityFactor(answers) {
   return 1.375
 }
 
+// Converte o IMC numa classificação de referência.
 function getBmiStatus(bmi) {
   if (bmi < 18.5) return 'Abaixo do peso'
   if (bmi <= 24.9) return 'Peso saudável'
@@ -24,6 +31,7 @@ function getBmiStatus(bmi) {
   return 'Obesidade'
 }
 
+// Calcula IMC, metabolismo basal e calorias de manutenção/alvo.
 export function calculateBaseMetrics(answers) {
   const { age, height, weight, sex } = answers
   const bmi = weight / (height / 100) ** 2

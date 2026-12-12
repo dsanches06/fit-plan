@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Layout comum das páginas.
+ * Integra cabeçalho, conteúdo da rota, rodapé e navegação mobile.
+ */
+
 import { Outlet } from 'react-router'
 import BottomNavigation from '../components/BottomNavigation'
 import Footer from '../components/Footer'

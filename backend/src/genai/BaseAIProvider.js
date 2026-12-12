@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Contrato comum para provedores de IA.
+ * Groq e Gemini implementam geração de texto e JSON.
+ */
+
 export default class BaseAIProvider {
   constructor(name, model) {
     this.name = name

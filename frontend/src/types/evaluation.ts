@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Tipos partilhados pelo questionário e pelos resultados.
+ */
+
 export type Answers = {
   age: string
   sex: string

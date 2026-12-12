@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Serviço HTTP da avaliação.
+ * Envia o questionário via fetch e valida a resposta antes de a devolver.
+ */
+
 import type {
   Answers,
   EvaluationResult,
@@ -9,6 +14,7 @@ type EvaluationRequest = {
   evaluationType: EvaluationType
 }
 
+// Valida arrays de texto recebidos da API.
 function isStringArray(value: unknown): value is string[] {
   return (
     Array.isArray(value) &&
@@ -16,6 +22,7 @@ function isStringArray(value: unknown): value is string[] {
   )
 }
 
+// Garante que o resultado contém os três campos usados pelo frontend.
 function isEvaluationResult(value: unknown): value is EvaluationResult {
   if (!value || typeof value !== 'object') return false
 
@@ -28,6 +35,7 @@ function isEvaluationResult(value: unknown): value is EvaluationResult {
   )
 }
 
+// Cria uma avaliação através da API Express.
 export async function createEvaluation(
   request: EvaluationRequest,
 ): Promise<EvaluationResult> {
@@ -54,6 +62,7 @@ export async function createEvaluation(
 
   const result: unknown = await response.json()
 
+  // Não entrega dados malformados ao componente de resultados.
   if (!isEvaluationResult(result)) {
     throw new Error('Resposta da API inválida.')
   }

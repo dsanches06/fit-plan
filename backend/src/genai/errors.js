@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Erros tipados usados pelos provedores e pelo middleware.
+ * O código permite responder com o estado HTTP adequado.
+ */
+
 export class AIConfigurationError extends Error {
   constructor(message) {
     super(message)

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Configuração central dos provedores e modelos de IA.
+ * Os valores podem ser alterados no backend/.env sem mudar o código.
+ */
+
 import path from 'path'
 import { fileURLToPath } from 'url'
 import dotenv from 'dotenv'
@@ -7,6 +12,7 @@ const __dirname = path.dirname(__filename)
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') })
 
+// Reúne todas as variáveis usadas pelo pipeline de avaliação.
 export function getAIConfig() {
   return {
     groqApiKey: process.env.GROQ_API_KEY,

@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Configuração visual e dados constantes do questionário.
+ */
+
 import {
   Dumbbell,
   Flame,
@@ -7,6 +11,7 @@ import {
 } from 'lucide-react'
 import type { Answers, EvaluationType } from './evaluation'
 
+// Passos apresentados na barra de progresso.
 export const steps = [
   {
     label: 'Dados Corporais',
@@ -28,6 +33,7 @@ export const steps = [
   },
 ]
 
+// Estado inicial de todas as respostas do formulário.
 export const initialAnswers: Answers = {
   age: '',
   sex: '',
@@ -44,6 +50,7 @@ export const initialAnswers: Answers = {
   foodPreference: [],
 }
 
+// Classe comum usada pelos campos do questionário.
 export const fieldClassName =
   'mt-2 h-11 w-full rounded-lg border border-slate-300 bg-white/90 px-3 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15'
 
@@ -71,6 +78,7 @@ export const goalOptions = [
   },
 ]
 
+// Tipos de avaliação disponíveis ao fim do questionário.
 export const evaluationOptions: {
   value: EvaluationType
   label: string
@@ -93,6 +101,7 @@ export const evaluationOptions: {
   },
 ]
 
+// Preferências alimentares apresentadas ao utilizador.
 export const foodPreferenceOptions = [
   { value: 'sem-restricoes', label: 'Sem restrições' },
   { value: 'vegetariana', label: 'Vegetariana' },
@@ -102,5 +111,6 @@ export const foodPreferenceOptions = [
   { value: 'outra', label: 'Outra' },
 ]
 
+// Tempos usados pelo estado de preparação e erro da avaliação.
 export const PREVIEW_FAILURE_DELAY_MS = 60000
 export const ERROR_REDIRECT_DELAY_MS = 5000

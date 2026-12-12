@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Navegação fixa apresentada em dispositivos mobile.
+ */
+
 import { NavLink } from 'react-router'
 import navigationItems from './navigationItems'
 

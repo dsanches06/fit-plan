@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Aplicação Express principal do FitPlan.
+ * Configura middleware, rotas da avaliação e tratamento global de erros.
+ */
+
 import cors from 'cors'
 import dotenv from 'dotenv'
 import express from 'express'
@@ -8,6 +13,7 @@ dotenv.config()
 
 const app = express()
 
+// CORS permite chamadas do frontend em desenvolvimento e produção.
 app.use(
   cors({
     origin: '*',
@@ -17,6 +23,7 @@ app.use(
 )
 app.use(express.json({ limit: '50kb' }))
 
+/* Health check */
 app.get('/', (_req, res) => {
   res.json({
     status: 'OK',
@@ -24,6 +31,7 @@ app.get('/', (_req, res) => {
   })
 })
 
+/* Rotas */
 app.use('/evaluations', evaluationRoutes)
 app.use(errorMiddleware)
 

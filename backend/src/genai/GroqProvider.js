@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Adaptador do SDK Groq para texto e respostas JSON.
+ * É usado na análise inicial e na revisão final do plano.
+ */
+
 import Groq from 'groq-sdk'
 import BaseAIProvider from './BaseAIProvider.js'
 import {
@@ -24,6 +29,7 @@ export default class GroqProvider extends BaseAIProvider {
     temperature = 0.2,
     maxTokens = 4096,
   }) {
+    // Resposta textual para etapas que não exigem JSON estruturado.
     try {
       const response = await this.client.chat.completions.create({
         model: this.model,
@@ -50,6 +56,7 @@ export default class GroqProvider extends BaseAIProvider {
     temperature = 0.1,
     maxTokens = 4096,
   }) {
+    // O response_format força o modelo a devolver um objeto JSON.
     try {
       const response = await this.client.chat.completions.create({
         model: this.model,

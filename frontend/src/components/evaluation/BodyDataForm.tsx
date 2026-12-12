@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Primeira etapa do questionário.
+ * Recolhe idade, sexo, altura e peso com limites de validade.
+ */
+
 import { fieldClassName } from '../../types/evaluation.constants'
 import type {
   AnswerChangeHandler,

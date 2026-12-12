@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Controller HTTP da avaliação.
+ * Encaminha o pedido ao serviço e devolve o resultado ao frontend.
+ */
+
 import { evaluate } from '../services/evaluationService.js'
 
 export async function createEvaluation(req, res, next) {

@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Serviço da avaliação.
+ * Valida o pedido e cria uma instância única do pipeline de IA.
+ */
+
 import { getAIConfig } from '../config/ai.js'
 import GeminiProvider from '../genai/GeminiProvider.js'
 import GroqProvider from '../genai/GroqProvider.js'
@@ -6,6 +11,7 @@ import { evaluationSchema } from '../schemas/evaluationSchemas.js'
 
 let pipeline
 
+// Inicialização preguiçosa: cria os clientes apenas na primeira avaliação.
 function getPipeline() {
   if (pipeline) return pipeline
 
@@ -29,6 +35,7 @@ function getPipeline() {
 }
 
 export async function evaluate(input) {
+  // Valida o contrato antes de chamar qualquer provedor.
   const parsedInput = evaluationSchema.parse(input)
   return getPipeline().evaluate(parsedInput)
 }

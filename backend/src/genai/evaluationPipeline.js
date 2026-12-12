@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Pipeline de avaliação com três etapas:
+ * Groq analisa, Gemini cria o plano e Groq revê o resultado.
+ */
+
 import {
   analysisSchema,
   finalPlanSchema,
@@ -13,6 +18,7 @@ import {
   buildReviewPrompt,
 } from './prompts.js'
 
+// Remove a secção que não pertence ao tipo de avaliação escolhido.
 function enforceEvaluationType(result, evaluationType) {
   if (evaluationType === 'corporal') {
     return { ...result, mealPlan: [] }
@@ -32,8 +38,10 @@ export default function createEvaluationPipeline({
 }) {
   return {
     async evaluate(input) {
+      // Cálculos locais evitam gastar tokens com valores determinísticos.
       const metrics = calculateBaseMetrics(input.answers)
 
+      // Etapa 1: Groq identifica perfil, riscos e restrições críticas.
       const analysisText = await analysisProvider.generateJson({
         systemPrompt: ANALYSIS_SYSTEM_PROMPT,
         userPrompt: buildAnalysisPrompt({
@@ -48,6 +56,7 @@ export default function createEvaluationPipeline({
         parseJsonObject(analysisText, 'Modelo de análise'),
       )
 
+      // Etapa 2: Gemini cria o plano detalhado em texto.
       const planText = await planProvider.generateText({
         systemPrompt: PLAN_SYSTEM_PROMPT,
         userPrompt: buildPlanPrompt({
@@ -63,6 +72,7 @@ export default function createEvaluationPipeline({
         throw new Error('Modelo de plano devolveu uma resposta vazia.')
       }
 
+      // Etapa 3: Groq revê o plano e devolve o JSON final.
       const reviewText = await reviewProvider.generateJson({
         systemPrompt: REVIEW_SYSTEM_PROMPT,
         userPrompt: buildReviewPrompt({
@@ -81,6 +91,7 @@ export default function createEvaluationPipeline({
         input.evaluationType,
       )
 
+      // Garante que o tipo solicitado contém o plano esperado.
       if (
         input.evaluationType !== 'alimentar' &&
         result.workoutPlan.length === 0

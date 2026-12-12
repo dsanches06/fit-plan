@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Cabeçalho desktop com logótipo e navegação principal.
+ */
+
 import { Link, NavLink } from 'react-router'
 import logo from '../assets/logo.png'
 import navigationItems from './navigationItems'

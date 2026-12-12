@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Página do questionário e fluxo de criação da avaliação.
+ * Envia os dados ao backend e apresenta o resultado ou o estado de erro.
+ */
+
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import EvaluationResultsScreen from '../components/evaluation/EvaluationResultsScreen'
@@ -186,6 +191,7 @@ function EvaluationPage() {
     setIsPreparing(true)
 
     try {
+      // O backend valida, calcula métricas e executa o pipeline Groq + Gemini.
       const result = await createEvaluation({
         answers,
         evaluationType,

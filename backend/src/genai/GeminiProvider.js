@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Adaptador do SDK Gemini para texto e respostas JSON.
+ * É usado para criar o plano detalhado de treino e alimentação.
+ */
+
 import { GoogleGenAI } from '@google/genai'
 import BaseAIProvider from './BaseAIProvider.js'
 import {
@@ -24,6 +29,7 @@ export default class GeminiProvider extends BaseAIProvider {
     temperature = 0.4,
     maxTokens = 8192,
   }) {
+    // O Gemini recebe o prompt de sistema e o pedido numa só mensagem.
     try {
       const response = await this.client.models.generateContent({
         model: this.model,
@@ -50,6 +56,7 @@ export default class GeminiProvider extends BaseAIProvider {
     temperature = 0.2,
     maxTokens = 8192,
   }) {
+    // responseMimeType garante uma resposta JSON quando suportado pelo modelo.
     try {
       const response = await this.client.models.generateContent({
         model: this.model,
