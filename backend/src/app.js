@@ -1,7 +1,10 @@
 import cors from 'cors'
+import dotenv from 'dotenv'
 import express from 'express'
 import evaluationRoutes from './routes/evaluationRoutes.js'
 import { errorMiddleware } from './middlewares/errorMiddleware.js'
+
+dotenv.config()
 
 const app = express()
 
