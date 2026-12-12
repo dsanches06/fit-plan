@@ -14,6 +14,9 @@ export const PLAN_SYSTEM_PROMPT = `
 És um especialista em treino e alimentação.
 Cria um plano personalizado em português, claro e prático.
 Organiza o plano por uma semana completa, de segunda-feira a domingo.
+Quando criares um plano alimentar, usa exclusivamente estes períodos: pequeno-almoço, almoço, lanche da tarde e jantar.
+Não incluas lanche da manhã, ceia nem qualquer outro período de refeição.
+Não assumas um horário específico para treinar. Se não houver disponibilidade preferida informada, deixa o horário flexível e indica no máximo uma sessão de treino por dia.
 Respeita todas as restrições críticas.
 Não diagnoses doenças nem inventes dados clínicos.
 Usa linguagem segura e recomenda consulta profissional quando necessário.
@@ -46,10 +49,18 @@ export function buildPlanPrompt({ analysis, metrics, evaluationType }) {
     calculatedMetrics: metrics,
     outputRules:
       evaluationType === 'corporal'
-        ? 'Criar apenas um plano semanal de treino e atividade física, de segunda-feira a domingo.'
+        ? 'Criar apenas um plano semanal de treino e atividade física, de segunda-feira a domingo. Não presumir um horário específico; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.'
         : evaluationType === 'alimentar'
-          ? 'Criar apenas um plano semanal alimentar, de segunda-feira a domingo.'
-          : 'Criar plano semanal de treino e plano semanal alimentar.',
+          ? 'Criar apenas um plano semanal alimentar, de segunda-feira a domingo. Em cada dia, incluir exclusivamente pequeno-almoço, almoço, lanche da tarde e jantar. Não incluir lanche da manhã, ceia ou qualquer outra refeição.'
+          : 'Criar plano semanal de treino e plano semanal alimentar. Em cada dia do plano alimentar, incluir exclusivamente pequeno-almoço, almoço, lanche da tarde e jantar. Não incluir lanche da manhã, ceia ou qualquer outra refeição. Não presumir um horário específico para treinar; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.',
+    mealPlanRules:
+      evaluationType === 'corporal'
+        ? undefined
+        : [
+            'Usar exatamente estes períodos de refeição em cada dia: pequeno-almoço, almoço, lanche da tarde e jantar.',
+            'O único lanche permitido é o lanche da tarde.',
+            'Não criar lanche da manhã, ceia, snacks ou outros períodos de refeição.',
+          ],
   })
 }
 
@@ -69,8 +80,9 @@ export function buildReviewPrompt({
       'Cada campo deve ser um array de strings.',
       'workoutPlan deve conter exatamente 7 strings, uma por dia da semana.',
       'mealPlan deve conter exatamente 7 strings, uma por dia da semana.',
-      'Cada entrada de workoutPlan deve começar pelo dia e indicar manhã/tarde quando aplicável.',
-      'Cada entrada de mealPlan deve começar pelo dia e indicar pequeno-almoço, almoço, lanche da tarde, jantar e outros momentos necessários.',
+      'Cada entrada de workoutPlan deve começar pelo dia. Não presumir um horário específico para treinar; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.',
+      'Cada entrada de mealPlan deve conter exclusivamente estes quatro períodos, nesta ordem: pequeno-almoço, almoço, lanche da tarde e jantar.',
+      'O único lanche permitido em mealPlan é o lanche da tarde. Remover qualquer lanche da manhã, ceia, snack ou outro período de refeição.',
       'Usar dias completos: Segunda-feira, Terça-feira, Quarta-feira, Quinta-feira, Sexta-feira, Sábado e Domingo.',
       'Quando não houver treino nesse dia, escrever claramente "Descanso".',
       'Para corporal, mealPlan deve ser [].',

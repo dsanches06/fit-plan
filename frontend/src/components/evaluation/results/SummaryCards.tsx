@@ -71,7 +71,7 @@ function SummaryMetric({ label, value, detail, Icon }: SummaryMetricProps) {
           {value}
         </p>
         {detail && (
-          <p className="mt-0.5 break-words text-[10px] leading-tight text-slate-700">
+          <p className="mt-0.5 break-words text-[10px] font-semibold leading-tight text-slate-700">
             {detail}
           </p>
         )}
