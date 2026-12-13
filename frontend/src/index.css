@@ -119,6 +119,16 @@ main a[class*="rounded-xl"] {
   transition: transform 160ms ease;
 }
 
+.goal-option-card,
+.evaluation-type-card {
+  position: relative;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   main button:not(:disabled):hover,
   main a[class*="rounded-full"]:hover,
@@ -129,6 +139,12 @@ main a[class*="rounded-xl"] {
   .footer-benefit:hover {
     z-index: 1;
     transform: scale(1.05);
+  }
+
+  .goal-option-card:hover,
+  .evaluation-type-card:hover {
+    z-index: 1;
+    transform: scale(1.04);
   }
 }
 

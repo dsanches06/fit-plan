@@ -54,7 +54,7 @@ function GoalPreferencesForm({
 
               return (
                 <label
-                  className={`relative grid min-h-[72px] cursor-pointer grid-cols-[24px_1fr] items-center gap-[20px] rounded-xl border px-3 py-3 text-left transition focus-within:ring-2 focus-within:ring-teal-700/40 sm:flex sm:min-h-28 sm:flex-col sm:justify-center sm:px-3 sm:py-4 sm:text-center ${
+                  className={`goal-option-card relative grid min-h-[72px] cursor-pointer grid-cols-[24px_1fr] items-center gap-[20px] rounded-xl border px-3 py-3 text-left transition focus-within:ring-2 focus-within:ring-teal-700/40 sm:flex sm:min-h-28 sm:flex-col sm:justify-center sm:px-3 sm:py-4 sm:text-center ${
                     isSelected
                       ? 'border-emerald-500 bg-emerald-50/90 shadow-sm'
                       : 'border-slate-200 bg-white/80 hover:border-teal-500 hover:bg-white'

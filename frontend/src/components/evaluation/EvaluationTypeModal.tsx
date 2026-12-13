@@ -75,7 +75,7 @@ function EvaluationTypeModal({
 
             return (
               <label
-                className={`flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors ${
+                className={`evaluation-type-card flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors ${
                   isSelected
                     ? 'border-teal-500 bg-teal-50'
                     : 'border-slate-200 bg-white hover:border-teal-300'
