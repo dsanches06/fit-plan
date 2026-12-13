@@ -48,6 +48,8 @@ function EvaluationResultsScreen({
 }: EvaluationResultsScreenProps) {
   // Apresenta o plano recebido e controla a secção ativa.
   const [activeSection, setActiveSection] = useState<ResultSection>('resumo')
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false)
+  const [pdfDownloadError, setPdfDownloadError] = useState<string | null>(null)
 
   // Métricas calculadas e validadas pelo backend.
   const { bmi, bmiStatus, isSenior } = result.metrics
@@ -93,13 +95,22 @@ function EvaluationResultsScreen({
   const activeSectionLabel =
     sections.find(({ id }) => id === activeSection)?.label ?? 'Resultado'
 
-  function handleDownload() {
-    // Gera o PDF com o tipo de plano selecionado.
-    downloadPlanPdf({
-      answers,
-      evaluationType,
-      result,
-    })
+  async function handleDownload() {
+    setPdfDownloadError(null)
+    setIsDownloadingPdf(true)
+
+    try {
+      await downloadPlanPdf({
+        answers,
+        evaluationType,
+        result,
+      })
+    } catch (error) {
+      console.error('Não foi possível gerar o PDF da avaliação.', error)
+      setPdfDownloadError('Não foi possível gerar o PDF. Tente novamente.')
+    } finally {
+      setIsDownloadingPdf(false)
+    }
   }
 
   return (
@@ -143,11 +154,17 @@ function EvaluationResultsScreen({
         <button
           className="evaluation-download-button mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal-700 px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800"
           onClick={handleDownload}
+          disabled={isDownloadingPdf}
           type="button"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
-          Descarregar Plano PDF
+          {isDownloadingPdf ? 'A preparar PDF...' : 'Descarregar Plano PDF'}
         </button>
+        {pdfDownloadError && (
+          <p className="mt-3 text-center text-sm text-red-700" role="alert">
+            {pdfDownloadError}
+          </p>
+        )}
       </div>
 
       {/* Apresentação desktop com navegação lateral */}
@@ -213,15 +230,21 @@ function EvaluationResultsScreen({
                 <button
                   className="inline-flex shrink-0 items-center gap-2 rounded-md bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
                   onClick={handleDownload}
+                  disabled={isDownloadingPdf}
                   type="button"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  Descarregar PDF
+                  {isDownloadingPdf ? 'A preparar PDF...' : 'Descarregar PDF'}
                 </button>
               </div>
               <p className="mt-1 text-sm text-slate-600">
                 Os seus dados e o plano personalizado gerado para si.
               </p>
+              {pdfDownloadError && (
+                <p className="mt-2 text-sm text-red-700" role="alert">
+                  {pdfDownloadError}
+                </p>
+              )}
 
               {evaluationType === 'ambas' ? (
                 <CombinedSummaryCards
