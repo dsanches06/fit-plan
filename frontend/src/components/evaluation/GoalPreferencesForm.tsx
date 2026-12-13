@@ -40,6 +40,13 @@ function GoalPreferencesForm({
   const hasOtherDietaryPreference = answers.foodPreference.some(
     (preference) => preference !== 'sem-restricoes',
   )
+  const isFoodPreferenceDisabled = (value: string) =>
+    value === 'sem-restricoes'
+      ? hasFoodAllergies || hasDiabetes || hasOtherDietaryPreference
+      : hasNoDietaryRestrictions ||
+        (value === 'vegetariana' && hasVeganPreference) ||
+        (value === 'vegana' && hasVegetarianPreference)
+
   return (
     <div className="grid gap-5">
       {/* Objetivos disponíveis */}
@@ -110,48 +117,76 @@ function GoalPreferencesForm({
             <p className="mt-1 text-[11px] text-slate-600">
               Escolha uma dieta e combine com restrições, se aplicável.
             </p>
-            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
-              {foodPreferenceOptions
-                .filter(
-                  ({ requiresAllergy }) =>
-                    !requiresAllergy || hasFoodAllergies,
-                )
-                .map(({ value, label }) => {
-                  const isDisabled =
-                    value === 'sem-restricoes'
-                      ? hasFoodAllergies ||
-                        hasDiabetes ||
-                        hasOtherDietaryPreference
-                      : hasNoDietaryRestrictions ||
-                        (value === 'vegetariana' && hasVeganPreference) ||
-                        (value === 'vegana' && hasVegetarianPreference)
+            <div
+              className={`mt-2 grid gap-x-3 gap-y-2 ${
+                hasFoodAllergies ? 'grid-cols-3' : 'grid-cols-2'
+              }`}
+            >
+              <div
+                className={
+                  hasFoodAllergies
+                    ? 'col-span-2 grid grid-cols-2 gap-x-3 gap-y-2'
+                    : 'contents'
+                }
+              >
+                {foodPreferenceOptions
+                  .filter(({ requiresAllergy }) => !requiresAllergy)
+                  .map(({ value, label }) => {
+                    const isDisabled = isFoodPreferenceDisabled(value)
 
-                  return (
-                    <label
-                      className={`inline-flex min-w-0 items-center gap-2 text-sm ${
-                        isDisabled
-                          ? 'cursor-not-allowed text-slate-400'
-                          : 'cursor-pointer text-slate-700'
-                      }`}
-                      key={value}
-                    >
-                      <input
-                        checked={answers.foodPreference.includes(value)}
-                        className="h-4 w-4 shrink-0 accent-teal-700 disabled:cursor-not-allowed"
-                        disabled={isDisabled}
-                        name="foodPreference"
-                        onChange={(event) =>
-                          onUpdateFoodPreference(
-                            value,
-                            event.currentTarget.checked,
-                          )
-                        }
-                        type="checkbox"
-                      />
-                      {label}
-                    </label>
-                  )
-                })}
+                    return (
+                      <label
+                        className={`inline-flex min-w-0 items-center gap-2 text-sm ${
+                          isDisabled
+                            ? 'cursor-not-allowed text-slate-400'
+                            : 'cursor-pointer text-slate-700'
+                        }`}
+                        key={value}
+                      >
+                        <input
+                          checked={answers.foodPreference.includes(value)}
+                          className="h-4 w-4 shrink-0 accent-teal-700 disabled:cursor-not-allowed"
+                          disabled={isDisabled}
+                          name="foodPreference"
+                          onChange={(event) =>
+                            onUpdateFoodPreference(
+                              value,
+                              event.currentTarget.checked,
+                            )
+                          }
+                          type="checkbox"
+                        />
+                        {label}
+                      </label>
+                    )
+                  })}
+              </div>
+              {hasFoodAllergies && (
+                <div className="grid grid-cols-1 gap-y-2">
+                  {foodPreferenceOptions
+                    .filter(({ requiresAllergy }) => requiresAllergy)
+                    .map(({ value, label }) => (
+                      <label
+                        className="inline-flex min-w-0 cursor-pointer items-center gap-2 text-sm text-slate-700"
+                        key={value}
+                      >
+                        <input
+                          checked={answers.foodPreference.includes(value)}
+                          className="h-4 w-4 shrink-0 accent-teal-700"
+                          name="foodPreference"
+                          onChange={(event) =>
+                            onUpdateFoodPreference(
+                              value,
+                              event.currentTarget.checked,
+                            )
+                          }
+                          type="checkbox"
+                        />
+                        {label}
+                      </label>
+                    ))}
+                </div>
+              )}
             </div>
           </fieldset>
           <p className="mt-4 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-100/80 px-3 py-2 text-[11px] leading-relaxed text-slate-700">
@@ -213,14 +248,7 @@ function GoalPreferencesForm({
                   !requiresAllergy || hasFoodAllergies,
               )
               .map(({ value, label }) => {
-                const isDisabled =
-                  value === 'sem-restricoes'
-                    ? hasFoodAllergies ||
-                      hasDiabetes ||
-                      hasOtherDietaryPreference
-                    : hasNoDietaryRestrictions ||
-                      (value === 'vegetariana' && hasVeganPreference) ||
-                      (value === 'vegana' && hasVegetarianPreference)
+                const isDisabled = isFoodPreferenceDisabled(value)
 
                 return (
                   <label
