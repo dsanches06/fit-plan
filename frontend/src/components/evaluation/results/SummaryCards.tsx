@@ -138,9 +138,16 @@ export function SummaryDataCard({
         </h2>
       </header>
 
-      <div className="grid gap-4 p-4">
+      <div className="relative grid gap-4 p-4">
+        {showImage && (
+          <img
+            alt={imageAlt}
+            className="pointer-events-none absolute right-4 bottom-4 z-0 h-48 w-[30%] object-contain object-bottom"
+            src={imageSrc}
+          />
+        )}
         <div
-          className={`grid gap-2.5 ${
+          className={`relative z-10 grid gap-2.5 ${
             showImage ? 'grid-cols-4' : 'grid-cols-2'
           }`}
         >
@@ -224,63 +231,52 @@ export function SummaryDataCard({
             </>
           )}
         </div>
-        {showImage &&
-          (evaluationType !== 'ambas' ? (
-            <div className="grid grid-cols-4 items-stretch gap-2.5">
-              <div className="flex flex-col gap-2.5">
-                <SummaryMetric
-                  label={
-                    evaluationType === 'corporal'
-                      ? 'Total de treino'
-                      : 'Total de refeições'
-                  }
-                  value={
-                    evaluationType === 'corporal'
-                      ? `${workoutSummary.trainingDays} por semana`
-                      : `${MEAL_PERIOD_LABELS.length} por dia`
-                  }
-                  Icon={CalendarDays}
-                />
-                <SummaryMetric
-                  label="Calorias diárias"
-                  value={`${metrics.targetCalories ?? '—'} kcal`}
-                  Icon={Flame}
-                />
-              </div>
-              <section className="col-span-2 rounded-lg border border-teal-100 bg-teal-50/90 px-3 py-2">
-                <h3 className="text-xs font-bold text-teal-900">
-                  {evaluationType === 'corporal'
-                    ? 'Preferências Corporais'
-                    : 'Preferências Alimentares'}
-                </h3>
-                <ul className="mt-1.5 space-y-1">
-                  {summaryHighlights.map((item) => (
-                    <li
-                      className="flex items-start gap-1.5 text-[11px] leading-tight text-slate-800"
-                      key={item}
-                    >
-                      <CheckCircle2
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-              <img
-                alt={imageAlt}
-                className="h-full min-h-32 w-full rounded-lg object-contain"
-                src={imageSrc}
+        {showImage && evaluationType !== 'ambas' && (
+          <div className="relative z-10 grid grid-cols-4 items-stretch gap-2.5">
+            <div className="flex flex-col gap-2.5">
+              <SummaryMetric
+                label={
+                  evaluationType === 'corporal'
+                    ? 'Total de treino'
+                    : 'Total de refeições'
+                }
+                value={
+                  evaluationType === 'corporal'
+                    ? `${workoutSummary.trainingDays} por semana`
+                    : `${MEAL_PERIOD_LABELS.length} por dia`
+                }
+                Icon={CalendarDays}
+              />
+              <SummaryMetric
+                label="Calorias diárias"
+                value={`${metrics.targetCalories ?? '—'} kcal`}
+                Icon={Flame}
               />
             </div>
-          ) : (
-            <img
-              alt={imageAlt}
-              className="ml-auto h-32 w-full max-w-[240px] rounded-lg object-contain"
-              src={imageSrc}
-            />
-          ))}
+            <section className="col-span-2 rounded-lg border border-teal-100 bg-teal-50/90 px-3 py-2">
+              <h3 className="text-xs font-bold text-teal-900">
+                {evaluationType === 'corporal'
+                  ? 'Preferências Corporais'
+                  : 'Preferências Alimentares'}
+              </h3>
+              <ul className="mt-1.5 space-y-1">
+                {summaryHighlights.map((item) => (
+                  <li
+                    className="flex items-start gap-1.5 text-[11px] leading-tight text-slate-800"
+                    key={item}
+                  >
+                    <CheckCircle2
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <div className="col-start-4" aria-hidden="true" />
+          </div>
+        )}
       </div>
     </article>
   )
