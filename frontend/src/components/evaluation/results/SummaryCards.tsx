@@ -259,7 +259,7 @@ export function SummaryDataCard({
                   ? 'Preferências Corporais'
                   : 'Preferências Alimentares'}
               </h3>
-              <ul className="mt-1.5 space-y-1">
+              <ul className="mt-1.5 space-y-1.5">
                 {summaryHighlights.map((item) => (
                   <li
                     className="flex items-start gap-1.5 text-[11px] leading-tight text-slate-800"
@@ -378,7 +378,7 @@ export function CombinedSummaryCards({
               <h3 className="text-xs font-bold text-teal-900">
                 Preferências Corporais
               </h3>
-              <ul className="mt-1.5 space-y-1">
+              <ul className="mt-1.5 space-y-1.5">
                 {workoutSummary.highlights.map((item) => (
                   <li
                     className="flex items-start gap-1.5 text-[11px] leading-tight text-slate-800"
