@@ -10,29 +10,15 @@ import {
   Footprints,
   Sparkles,
 } from 'lucide-react'
-import { getWorkoutHighlightIcon } from '../../../utils'
+import {
+  getWorkoutHighlightIcon,
+  parseWorkoutDay,
+} from '../../../utils'
 
 type WorkoutPlanTableProps = {
   entries: string[]
   isSenior: boolean
 }
-
-type WorkoutDay = {
-  day: string
-  plan: string
-  highlights: string[]
-  kind: 'treino' | 'descanso' | 'cardio' | 'mobilidade'
-}
-
-const weekDays = [
-  'Segunda-feira',
-  'Terça-feira',
-  'Quarta-feira',
-  'Quinta-feira',
-  'Sexta-feira',
-  'Sábado',
-  'Domingo',
-]
 
 // Seleciona o ícone do destaque do treino por palavras-chave.
 function WorkoutHighlightIcon({ highlight }: { highlight: string }) {
@@ -42,41 +28,6 @@ function WorkoutHighlightIcon({ highlight }: { highlight: string }) {
     className: 'mt-0.5 h-4 w-4 shrink-0 text-emerald-600',
     'aria-hidden': true,
   })
-}
-
-// Extrai o dia e o conteúdo de uma entrada semanal recebida pela IA.
-function parseWorkoutDay(entry: string, index: number): WorkoutDay {
-  const normalized = entry.trim()
-  const day = weekDays[index] ?? `Dia ${index + 1}`
-  const dayPattern = new RegExp(`^${day}\\s*(?:-|—|:)\\s*`, 'i')
-  const plan = normalized.replace(dayPattern, '').trim() || normalized
-  const lowerPlan = plan.toLowerCase()
-
-  let kind: WorkoutDay['kind'] = 'treino'
-  let highlights = ['Treino estruturado', 'Acompanhamento do plano']
-
-  if (lowerPlan.includes('descanso')) {
-    kind = 'descanso'
-    highlights = ['Recuperação ativa', 'Tempo para descanso']
-  } else if (
-    lowerPlan.includes('yoga') ||
-    lowerPlan.includes('mobilidade') ||
-    lowerPlan.includes('alongamento')
-  ) {
-    kind = 'mobilidade'
-    highlights = ['Mobilidade', 'Bem-estar e flexibilidade']
-  } else if (
-    lowerPlan.includes('caminhada') ||
-    lowerPlan.includes('bicicleta') ||
-    lowerPlan.includes('cardio')
-  ) {
-    kind = 'cardio'
-    highlights = ['Atividade cardiovascular', 'Equilíbrio e saúde']
-  } else if (lowerPlan.includes('força') || lowerPlan.includes('treino')) {
-    highlights = ['Treino muscular', 'Movimentos compostos']
-  }
-
-  return { day, plan, highlights, kind }
 }
 
 // Mostra o plano de treino como uma tabela semanal responsiva.
