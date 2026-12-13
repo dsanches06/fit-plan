@@ -16,6 +16,93 @@
   font-optical-sizing: auto;
 }
 
+.site-footer {
+  width: 100%;
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.footer-benefits {
+  display: grid;
+  min-height: 44px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 12px;
+  padding: 7px clamp(18px, 5vw, 72px);
+  background: #ecfdf5;
+  color: #064e3b;
+}
+
+.footer-benefit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 550;
+  text-align: center;
+}
+
+.footer-benefit svg {
+  flex: 0 0 auto;
+}
+
+.footer-bottom {
+  min-height: 48px;
+  padding: 8px 0;
+  background: linear-gradient(to right, #022c22, #134e4a, #022c22);
+  color: #f0fdfa;
+}
+
+.footer-bottom-inner {
+  display: flex;
+  width: calc(100% - 2rem);
+  min-height: 32px;
+  max-width: 1160px;
+  margin: 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.footer-copy {
+  min-width: 0;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.social-links {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.social-links a {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ecfdf5;
+  color: #064e3b;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.social-links i {
+  display: block;
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+}
+
+.social-links a:hover {
+  background: #34d399;
+  color: #022c22;
+}
+
 h1,
 h2,
 h3,
@@ -28,5 +115,70 @@ h6 {
 @media (max-width: 380px) {
   .evaluation-download-button {
     margin-top: 1.5rem;
+  }
+
+  .footer-benefits {
+    min-height: 44px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 7px 12px;
+  }
+
+  .footer-benefit {
+    gap: 0;
+  }
+
+  .footer-benefit span {
+    display: none;
+  }
+
+  .footer-benefit svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .footer-bottom {
+    min-height: 52px;
+  }
+
+  .footer-bottom-inner {
+    gap: 8px;
+  }
+
+  .footer-copy {
+    max-width: 210px;
+    font-size: 10px;
+  }
+
+  .social-links {
+    gap: 5px;
+  }
+}
+
+@media (min-width: 381px) and (max-width: 639px) {
+  .footer-benefits {
+    min-height: 44px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 7px 14px;
+  }
+
+  .footer-benefit {
+    gap: 0;
+  }
+
+  .footer-benefit span {
+    display: none;
+  }
+
+  .footer-benefit svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (min-width: 640px) {
+  .footer-bottom-inner {
+    width: calc(100% - 3rem);
   }
 }

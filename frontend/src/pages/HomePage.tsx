@@ -4,20 +4,11 @@
  */
 
 import {
-  BrainCircuit,
   CirclePlay,
-  Dumbbell,
   Info,
-  ShieldCheck,
 } from 'lucide-react'
 import { Link } from 'react-router'
 import fitnessImage from '../assets/fitness.png'
-
-const highlights = [
-  { label: 'Planos personalizados', Icon: Dumbbell },
-  { label: 'Com IA avançada', Icon: BrainCircuit },
-  { label: 'A sua privacidade em primeiro lugar', Icon: ShieldCheck },
-]
 
 function HomePage() {
   // Apresenta a proposta da aplicação e os atalhos principais.
@@ -79,20 +70,6 @@ function HomePage() {
             </Link>
           </div>
         </div>
-      </div>
-
-      <div className="relative z-10 grid w-full grid-cols-3 justify-items-center gap-0 border-t border-emerald-950/10 bg-white/75 px-4 pt-8 pb-4 text-xs font-semibold text-slate-800 sm:items-center sm:justify-items-center sm:gap-3 sm:px-8 sm:py-5">
-        {highlights.map(({ label, Icon }) => (
-          <div
-            className="flex items-center gap-2 sm:justify-self-start"
-            key={label}
-            title={label}
-          >
-            <Icon className="h-7 w-7 shrink-0 text-emerald-700 sm:h-4 sm:w-4" aria-hidden="true" />
-            <span className="sr-only sm:hidden">{label}</span>
-            <span className="hidden sm:inline">{label}</span>
-          </div>
-        ))}
       </div>
     </section>
   )
