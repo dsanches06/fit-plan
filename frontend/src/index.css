@@ -103,6 +103,35 @@
   color: #022c22;
 }
 
+main button:not(:disabled),
+main a[class*="rounded-full"],
+main a[class*="rounded-xl"] {
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.footer-benefit {
+  position: relative;
+  transition: transform 160ms ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  main button:not(:disabled):hover,
+  main a[class*="rounded-full"]:hover,
+  main a[class*="rounded-xl"]:hover {
+    transform: scale(1.04);
+  }
+
+  .footer-benefit:hover {
+    z-index: 1;
+    transform: scale(1.05);
+  }
+}
+
 h1,
 h2,
 h3,
