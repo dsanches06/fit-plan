@@ -12,6 +12,7 @@ import {
   Dumbbell,
   Footprints,
   Lightbulb,
+  RotateCcw,
 } from 'lucide-react'
 import {
   evaluationOptions,
@@ -38,12 +39,14 @@ import {
 type EvaluationResultsScreenProps = {
   answers: Answers
   evaluationType: EvaluationType
+  onNewEvaluation: () => void
   result: EvaluationResult
 }
 
 function EvaluationResultsScreen({
   answers,
   evaluationType,
+  onNewEvaluation,
   result,
 }: EvaluationResultsScreenProps) {
   // Apresenta o plano recebido e controla a secção ativa.
@@ -151,15 +154,25 @@ function EvaluationResultsScreen({
           }
         />
 
-        <button
-          className="evaluation-download-button mt-auto inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal-700 px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800"
-          onClick={handleDownload}
-          disabled={isDownloadingPdf}
-          type="button"
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-          {isDownloadingPdf ? 'A preparar PDF...' : 'Descarregar Plano PDF'}
-        </button>
+        <div className="mt-auto grid gap-2">
+          <button
+            className="evaluation-download-button inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-teal-700 px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800"
+            onClick={handleDownload}
+            disabled={isDownloadingPdf}
+            type="button"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            {isDownloadingPdf ? 'A preparar PDF...' : 'Descarregar Plano PDF'}
+          </button>
+          <button
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-teal-700 bg-white px-5 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+            onClick={onNewEvaluation}
+            type="button"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            Nova avaliação
+          </button>
+        </div>
         {pdfDownloadError && (
           <p className="mt-3 text-center text-sm text-red-700" role="alert">
             {pdfDownloadError}
@@ -227,15 +240,25 @@ function EvaluationResultsScreen({
                 <h1 className="text-2xl font-bold text-slate-900">
                   Resumo da sua Avaliação
                 </h1>
-                <button
-                  className="inline-flex shrink-0 items-center gap-2 rounded-md bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
-                  onClick={handleDownload}
-                  disabled={isDownloadingPdf}
-                  type="button"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  {isDownloadingPdf ? 'A preparar PDF...' : 'Descarregar PDF'}
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    className="inline-flex shrink-0 items-center gap-2 rounded-md border border-teal-700 bg-white px-3 py-2 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+                    onClick={onNewEvaluation}
+                    type="button"
+                  >
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    Nova avaliação
+                  </button>
+                  <button
+                    className="inline-flex shrink-0 items-center gap-2 rounded-md bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2"
+                    onClick={handleDownload}
+                    disabled={isDownloadingPdf}
+                    type="button"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    {isDownloadingPdf ? 'A preparar PDF...' : 'Descarregar PDF'}
+                  </button>
+                </div>
               </div>
               <p className="mt-1 text-sm text-slate-600">
                 Os seus dados e o plano personalizado gerado para si.

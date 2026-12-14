@@ -211,11 +211,23 @@ function EvaluationPage() {
     }
   }
 
+  function handleNewEvaluation() {
+    setStep(0)
+    setAnswers(initialAnswers)
+    setIsEvaluationModalOpen(false)
+    setIsPreparing(false)
+    setHasEvaluationError(false)
+    setRedirectSeconds(ERROR_REDIRECT_DELAY_MS / 1000)
+    setEvaluationResult(null)
+    setEvaluationType('ambas')
+  }
+
   if (evaluationResult) {
     return (
       <EvaluationResultsScreen
         answers={answers}
         evaluationType={evaluationType}
+        onNewEvaluation={handleNewEvaluation}
         result={evaluationResult}
       />
     )

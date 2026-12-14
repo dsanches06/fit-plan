@@ -309,7 +309,7 @@ export function CombinedSummaryCards({
   const workoutSummary = getWorkoutPlanSummary(result.workoutPlan)
 
   return (
-    <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:items-stretch">
+    <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:items-start">
       <article className="relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <header className="flex items-center gap-3 bg-teal-800 px-4 py-3 text-white">
           <Dumbbell className="h-5 w-5" aria-hidden="true" />
@@ -360,21 +360,14 @@ export function CombinedSummaryCards({
               value={isSenior ? 'Sénior' : 'Adulto'}
               Icon={UserRound}
             />
+            <SummaryMetric
+              label="Total de treino"
+              value={`${workoutSummary.trainingDays} por semana`}
+              Icon={CalendarDays}
+            />
           </div>
           <div className="mt-2 grid grid-cols-3 items-stretch gap-2">
-            <div className="flex flex-col gap-2">
-              <SummaryMetric
-                label="Total de treino"
-                value={`${workoutSummary.trainingDays} por semana`}
-                Icon={CalendarDays}
-              />
-              <SummaryMetric
-                label="Calorias diárias"
-                value={`${metrics.targetCalories ?? '—'} kcal`}
-                Icon={Flame}
-              />
-            </div>
-            <section className="rounded-lg border border-teal-100 bg-teal-50/90 px-2 py-2">
+            <section className="col-span-2 rounded-lg border border-teal-100 bg-teal-50/90 px-2 py-2">
               <h3 className="text-xs font-bold text-teal-900">
                 Preferências Corporais
               </h3>
