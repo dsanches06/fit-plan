@@ -182,6 +182,36 @@ function addContainedImage(
   )
 }
 
+function wrapPdfText(pdf: jsPDF, text: string, width: number) {
+  return text
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .split(/\r?\n/)
+    .flatMap((line) => {
+      const normalized = line.replace(/\s+/g, ' ').trim()
+      return normalized ? pdf.splitTextToSize(normalized, width) : []
+    })
+}
+
+function drawClippedText(
+  pdf: jsPDF,
+  lines: string[],
+  x: number,
+  y: number,
+  clipX: number,
+  clipY: number,
+  clipWidth: number,
+  clipHeight: number,
+  lineHeightFactor: number,
+) {
+  pdf.saveGraphicsState()
+  pdf.rect(clipX, clipY, clipWidth, clipHeight, null)
+  pdf.clip()
+  pdf.discardPath()
+  pdf.setCharSpace(0)
+  pdf.text(lines, x, y, { lineHeightFactor })
+  pdf.restoreGraphicsState()
+}
+
 function drawSectionBar(
   pdf: jsPDF,
   title: string,
@@ -592,7 +622,7 @@ function drawTableRows(
   const lineHeight = 2.65
   const paddingY = 3
   const bodyFontSize = 6.3
-  const dayWidth = columns[0].width - 4
+  const dayWidth = columns[0].width - 8
 
   drawSectionBar(layout.pdf, title, layout.y)
   layout.y += 8
@@ -601,12 +631,15 @@ function drawTableRows(
   rows.forEach((row, index) => {
     layout.pdf.setFont('helvetica', 'normal')
     layout.pdf.setFontSize(bodyFontSize)
-    const dayLines = layout.pdf.splitTextToSize(row.day, dayWidth)
-    const detailLines = layout.pdf.splitTextToSize(row.detail, dayWidth)
+    const dayLines = wrapPdfText(layout.pdf, row.day, dayWidth)
+    layout.pdf.setFontSize(5.5)
+    const detailLines = wrapPdfText(layout.pdf, row.detail, dayWidth)
+    layout.pdf.setFontSize(bodyFontSize)
     const valueLines = row.values.map((value, valueIndex) =>
-      layout.pdf.splitTextToSize(
+      wrapPdfText(
+        layout.pdf,
         value,
-        columns[valueIndex + 1].width - 4,
+        columns[valueIndex + 1].width - 8,
       ),
     )
     const lineCount = Math.max(
@@ -644,25 +677,50 @@ function drawTableRows(
     pdf.setTextColor(...DARK)
 
     valueLines.forEach((lines, valueIndex) => {
-      pdf.text(lines, x + 2, layout.y + paddingY + 1.8, {
-        lineHeightFactor: 1.1,
-      })
-      x += columns[valueIndex + 1].width
+      const cellWidth = columns[valueIndex + 1].width
+      drawClippedText(
+        pdf,
+        lines,
+        x + 2,
+        layout.y + paddingY + 1.8,
+        x + 0.5,
+        layout.y + 0.5,
+        cellWidth - 1,
+        rowHeight - 1,
+        1.1,
+      )
+      x += cellWidth
     })
 
     pdf.setFont('helvetica', 'bold')
     pdf.setFontSize(6.3)
-    pdf.text(dayLines, MARGIN + 2, layout.y + paddingY + 1.8, {
-      lineHeightFactor: 1.1,
-    })
+    drawClippedText(
+      pdf,
+      dayLines,
+      MARGIN + 2,
+      layout.y + paddingY + 1.8,
+      MARGIN + 0.5,
+      layout.y + 0.5,
+      columns[0].width - 1,
+      rowHeight - 1,
+      1.1,
+    )
     if (detailLines.length > 0) {
       pdf.setFont('helvetica', 'normal')
       pdf.setFontSize(5.5)
       const detailY =
         layout.y + paddingY + 2 + dayLines.length * lineHeight
-      pdf.text(detailLines, MARGIN + 2, detailY, {
-        lineHeightFactor: 1.1,
-      })
+      drawClippedText(
+        pdf,
+        detailLines,
+        MARGIN + 2,
+        detailY,
+        MARGIN + 0.5,
+        layout.y + 0.5,
+        columns[0].width - 1,
+        rowHeight - 1,
+        1.1,
+      )
     }
 
     layout.y += rowHeight
@@ -686,7 +744,7 @@ function drawRecommendations(
   pdf.setFont('helvetica', 'normal')
   pdf.setFontSize(6.2)
   const wrapped = recommendations.map((item) =>
-    pdf.splitTextToSize(item, cardWidth - 8),
+    wrapPdfText(pdf, item, cardWidth - 14),
   )
   const rows = Array.from(
     { length: Math.ceil(recommendations.length / columns) },
@@ -725,9 +783,17 @@ function drawRecommendations(
       pdf.setFont('helvetica', 'normal')
       pdf.setFontSize(6.2)
       pdf.setTextColor(...DARK)
-      pdf.text(lines, x + 4, layout.y + 13, {
-        lineHeightFactor: 1.15,
-      })
+      drawClippedText(
+        pdf,
+        lines,
+        x + 4,
+        layout.y + 13,
+        x + 2,
+        layout.y + 11,
+        cardWidth - 4,
+        cardHeight - 13,
+        1.15,
+      )
     })
 
     layout.y += cardHeight + 2

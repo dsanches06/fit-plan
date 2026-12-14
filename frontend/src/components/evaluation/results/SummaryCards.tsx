@@ -20,7 +20,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import alimentarPlanImage from '../../../assets/plano_alimentar.png'
-import corporalPlanImage from '../../../assets/plano_corporal.png'
 import {
   foodPreferenceOptions,
   getMealPlanHighlight,
@@ -364,33 +363,6 @@ export function CombinedSummaryCards({
               label="Total de treino"
               value={`${workoutSummary.trainingDays} por semana`}
               Icon={CalendarDays}
-            />
-          </div>
-          <div className="mt-2 grid grid-cols-3 items-stretch gap-2">
-            <section className="col-span-2 rounded-lg border border-teal-100 bg-teal-50/90 px-2 py-2">
-              <h3 className="text-xs font-bold text-teal-900">
-                Preferências Corporais
-              </h3>
-              <ul className="mt-1.5 space-y-1.5">
-                {workoutSummary.highlights.map((item) => (
-                  <li
-                    className="flex items-start gap-1.5 text-[11px] leading-tight text-slate-800"
-                    key={item}
-                  >
-                    <CheckCircle2
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"
-                      aria-hidden="true"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <img
-              alt=""
-              aria-hidden="true"
-              className="h-full min-h-32 w-full object-contain"
-              src={corporalPlanImage}
             />
           </div>
         </div>
