@@ -7,10 +7,36 @@ import { z } from 'zod'
 
 // Campos opcionais são normalizados para uma string vazia.
 const optionalText = z.string().trim().optional().default('')
+const activityType = z.enum([
+  'musculacao',
+  'cardio',
+  'funcional',
+  'yoga',
+  'esteira',
+  'caminhada',
+  'fitness',
+  'outro',
+])
+const gymRequiredActivityTypes = new Set(['musculacao', 'esteira'])
+const trainingTypes = z.preprocess(
+  (value) => {
+    if (typeof value !== 'string') return value
+
+    const trimmedValue = value.trim()
+    return trimmedValue ? [trimmedValue] : []
+  },
+  z
+    .array(activityType)
+    .max(8)
+    .refine((values) => new Set(values).size === values.length, {
+      message: 'Não repita o mesmo tipo de atividade.',
+    })
+    .default([]),
+)
 
 // Contrato recebido pelo frontend.
-export const evaluationSchema = z.object({
-  answers: z.object({
+const answersSchema = z
+  .object({
     age: z.coerce.number().int().min(18).max(80),
     sex: z.enum(['feminino', 'masculino', 'nao-informado']),
     height: z.coerce.number().int().min(130).max(230),
@@ -18,7 +44,7 @@ export const evaluationSchema = z.object({
     practicesSport: z.enum(['sim', 'nao']),
     weeklyFrequency: optionalText,
     gymFrequency: z.enum(['nunca', '1-2', '3-4', '5+']),
-    trainingType: optionalText,
+    trainingType: trainingTypes,
     healthConditions: z
       .array(z.enum(['Alergias', 'Diabetes', 'Outras']))
       .default([]),
@@ -37,7 +63,30 @@ export const evaluationSchema = z.object({
         ]),
       )
       .min(1),
-  }),
+  })
+  .superRefine((answers, context) => {
+    if (answers.practicesSport === 'nao' && answers.trainingType.length > 0) {
+      context.addIssue({
+        code: 'custom',
+        path: ['trainingType'],
+        message: 'Não selecione atividades se não pratica atividade física.',
+      })
+    }
+
+    if (
+      answers.gymFrequency === 'nunca' &&
+      answers.trainingType.some((type) => gymRequiredActivityTypes.has(type))
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['trainingType'],
+        message: 'Selecione atividades compatíveis com a frequência de ginásio.',
+      })
+    }
+  })
+
+export const evaluationSchema = z.object({
+  answers: answersSchema,
   evaluationType: z.enum(['corporal', 'alimentar', 'ambas']),
 })
 

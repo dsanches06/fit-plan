@@ -97,6 +97,7 @@ export default function createEvaluationPipeline({
       const planRequest = {
         systemPrompt: PLAN_SYSTEM_PROMPT,
         userPrompt: buildPlanPrompt({
+          answers: input.answers,
           analysis,
           metrics,
           evaluationType: input.evaluationType,

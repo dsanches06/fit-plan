@@ -40,19 +40,33 @@ export function buildAnalysisPrompt({ answers, metrics, evaluationType }) {
 }
 
 // Entrega ao Gemini apenas o resumo técnico necessário para criar o plano.
-export function buildPlanPrompt({ analysis, metrics, evaluationType }) {
+export function buildPlanPrompt({
+  answers,
+  analysis,
+  metrics,
+  evaluationType,
+}) {
   return JSON.stringify({
     task:
       'Criar um plano detalhado em português. Respeitar o tipo de avaliação indicado.',
     evaluationType,
     analysis,
     calculatedMetrics: metrics,
+    activityPreferences: {
+      practicesSport: answers.practicesSport,
+      weeklyFrequency: answers.weeklyFrequency,
+      gymFrequency: answers.gymFrequency,
+      selectedTypes: answers.trainingType,
+      typeDefinitions: {
+        fitness: 'Atividades gerais de fitness que podem ser feitas em casa ou ao ar livre.',
+      },
+    },
     outputRules:
       evaluationType === 'corporal'
-        ? 'Criar apenas um plano semanal de treino e atividade física, de segunda-feira a domingo. Não presumir um horário específico; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.'
+        ? 'Criar apenas um plano semanal de treino e atividade física, de segunda-feira a domingo. Considerar os tipos de atividade selecionados, distribuí-los de forma equilibrada e não incluir atividades que exigem ginásio se a frequência de ginásio for "nunca". Não presumir um horário específico; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.'
         : evaluationType === 'alimentar'
           ? 'Criar apenas um plano semanal alimentar, de segunda-feira a domingo. Em cada dia, incluir exclusivamente pequeno-almoço, almoço, lanche da tarde e jantar. Não incluir lanche da manhã, ceia ou qualquer outra refeição.'
-          : 'Criar plano semanal de treino e plano semanal alimentar. Em cada dia do plano alimentar, incluir exclusivamente pequeno-almoço, almoço, lanche da tarde e jantar. Não incluir lanche da manhã, ceia ou qualquer outra refeição. Não presumir um horário específico para treinar; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.',
+          : 'Criar plano semanal de treino e plano semanal alimentar. Considerar os tipos de atividade selecionados, distribuí-los de forma equilibrada e não incluir atividades que exigem ginásio se a frequência de ginásio for "nunca". Em cada dia do plano alimentar, incluir exclusivamente pequeno-almoço, almoço, lanche da tarde e jantar. Não incluir lanche da manhã, ceia ou qualquer outra refeição. Não presumir um horário específico para treinar; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.',
     mealPlanRules:
       evaluationType === 'corporal'
         ? undefined

@@ -42,6 +42,7 @@ export const PLAN_PDF_TRAINING_TYPE_LABELS: Record<string, string> = {
   yoga: 'Yoga',
   esteira: 'Esteira',
   caminhada: 'Caminhada',
+  fitness: 'Fitness',
   outro: 'Outro',
 }
 

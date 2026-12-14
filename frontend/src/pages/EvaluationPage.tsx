@@ -12,6 +12,7 @@ import {
 } from '../components/evaluation'
 import { createEvaluation } from '../services'
 import {
+  isGymRequiredActivityType,
   initialAnswers,
   LONG_EVALUATION_NOTICE_DELAY_MS,
 } from '../utils'
@@ -88,8 +89,15 @@ function EvaluationPage() {
       ...currentAnswers,
       [field]: value,
       ...(field === 'practicesSport' && value === 'nao'
-        ? { weeklyFrequency: '' }
+        ? { weeklyFrequency: '', trainingType: [] }
         : {}),
+    }))
+  }
+
+  function updateTrainingTypes(types: string[]) {
+    setAnswers((currentAnswers) => ({
+      ...currentAnswers,
+      trainingType: types,
     }))
   }
 
@@ -98,6 +106,13 @@ function EvaluationPage() {
     setAnswers((currentAnswers) => ({
       ...currentAnswers,
       gymFrequency: value,
+      ...(value === 'nunca'
+        ? {
+            trainingType: currentAnswers.trainingType.filter(
+              (trainingType) => !isGymRequiredActivityType(trainingType),
+            ),
+          }
+        : {}),
     }))
   }
 
@@ -268,6 +283,7 @@ function EvaluationPage() {
         onUpdateGymFrequency={updateGymFrequency}
         onUpdateHealthCondition={updateHealthCondition}
         onUpdateFoodPreference={updateFoodPreference}
+        onUpdateTrainingTypes={updateTrainingTypes}
       />
       {isEvaluationModalOpen && (
         <EvaluationTypeModal

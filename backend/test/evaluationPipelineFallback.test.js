@@ -11,7 +11,7 @@ const answers = {
   practicesSport: 'nao',
   weeklyFrequency: '',
   gymFrequency: 'nunca',
-  trainingType: '',
+  trainingType: [],
   healthConditions: [],
   usesSupplements: 'nao',
   goal: 'emagrecer',

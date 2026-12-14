@@ -25,6 +25,7 @@ type QuestionnaireFormProps = {
   onUpdateAnswer: AnswerChangeHandler
   onUpdateGymFrequency: (value: string) => void
   onUpdateHealthCondition: (condition: string, checked: boolean) => void
+  onUpdateTrainingTypes: (types: string[]) => void
   onUpdateFoodPreference: (preference: string, checked: boolean) => void
 }
 
@@ -37,6 +38,7 @@ function QuestionnaireForm({
   onUpdateAnswer,
   onUpdateGymFrequency,
   onUpdateHealthCondition,
+  onUpdateTrainingTypes,
   onUpdateFoodPreference,
 }: QuestionnaireFormProps) {
   // Renderiza o passo atual em layouts mobile e desktop.
@@ -140,6 +142,7 @@ function QuestionnaireForm({
                   onUpdateAnswer={onUpdateAnswer}
                   onUpdateGymFrequency={onUpdateGymFrequency}
                   onUpdateHealthCondition={onUpdateHealthCondition}
+                  onUpdateTrainingTypes={onUpdateTrainingTypes}
                 />
               )}
               {step === 2 && (
@@ -334,6 +337,7 @@ function QuestionnaireForm({
                   onUpdateAnswer={onUpdateAnswer}
                   onUpdateGymFrequency={onUpdateGymFrequency}
                   onUpdateHealthCondition={onUpdateHealthCondition}
+                  onUpdateTrainingTypes={onUpdateTrainingTypes}
                 />
               )}
               {step === 2 && (
@@ -359,7 +363,7 @@ function QuestionnaireForm({
                     : 'Estas informações ajudam a criar um plano seguro e eficaz.'}
                 </p>
                 <button
-                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-end rounded-full bg-teal-700 px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:bg-slate-300"
+                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-end rounded-full bg-teal-700 px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:bg-slate-300 sm:-translate-y-0.5"
                   disabled={!canContinue}
                   type="submit"
                 >

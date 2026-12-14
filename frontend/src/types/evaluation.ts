@@ -10,7 +10,7 @@ export type Answers = {
   practicesSport: string
   weeklyFrequency: string
   gymFrequency: string
-  trainingType: string
+  trainingType: string[]
   healthConditions: string[]
   usesSupplements: string
   goal: string
@@ -40,6 +40,9 @@ export type EvaluationResult = {
 }
 
 export type AnswerChangeHandler = (
-  field: keyof Answers,
+  field: Exclude<
+    keyof Answers,
+    'trainingType' | 'healthConditions' | 'foodPreference'
+  >,
   value: string,
 ) => void

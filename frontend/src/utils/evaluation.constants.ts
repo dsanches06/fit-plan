@@ -43,12 +43,29 @@ export const initialAnswers: Answers = {
   practicesSport: '',
   weeklyFrequency: '',
   gymFrequency: '',
-  trainingType: '',
+  trainingType: [],
   healthConditions: [],
   usesSupplements: '',
   goal: '',
   goalDetails: '',
   foodPreference: [],
+}
+
+export const activityTypeOptions = [
+  { value: 'musculacao', label: 'Musculação', requiresGym: true },
+  { value: 'cardio', label: 'Cardio', requiresGym: false },
+  { value: 'funcional', label: 'Treino funcional', requiresGym: false },
+  { value: 'yoga', label: 'Yoga', requiresGym: false },
+  { value: 'esteira', label: 'Esteira', requiresGym: true },
+  { value: 'caminhada', label: 'Caminhada', requiresGym: false },
+  { value: 'fitness', label: 'Fitness', requiresGym: false },
+  { value: 'outro', label: 'Outro', requiresGym: false },
+] as const
+
+export function isGymRequiredActivityType(value: string): boolean {
+  return activityTypeOptions.some(
+    (option) => option.value === value && option.requiresGym,
+  )
 }
 
 // Classe comum usada pelos campos do questionário.

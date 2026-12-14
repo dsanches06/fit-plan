@@ -4,7 +4,7 @@
  */
 
 import YesNoSelector from './YesNoSelector'
-import { fieldClassName } from '../../utils'
+import { activityTypeOptions, fieldClassName } from '../../utils'
 import type {
   AnswerChangeHandler,
   Answers,
@@ -15,6 +15,7 @@ type PhysicalActivityFormProps = {
   onUpdateAnswer: AnswerChangeHandler
   onUpdateGymFrequency: (value: string) => void
   onUpdateHealthCondition: (condition: string, checked: boolean) => void
+  onUpdateTrainingTypes: (types: string[]) => void
 }
 
 function PhysicalActivityForm({
@@ -22,14 +23,18 @@ function PhysicalActivityForm({
   onUpdateAnswer,
   onUpdateGymFrequency,
   onUpdateHealthCondition,
+  onUpdateTrainingTypes,
 }: PhysicalActivityFormProps) {
   // Apresenta atividade, frequência, condições e suplementos.
-  // Quando não pratica atividade, a frequência semanal fica desativada.
+  // Sem atividade física, a frequência e o tipo ficam desativados.
   const doesNotPracticeSport = answers.practicesSport === 'nao'
+  const isActivityTypeDisabled = answers.practicesSport !== 'sim'
+  const doesNotAttendGym = answers.gymFrequency === 'nunca'
 
   return (
     <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
       <YesNoSelector
+        inline
         label="Pratica atividade física?"
         onChange={(value) => onUpdateAnswer('practicesSport', value)}
         value={answers.practicesSport}
@@ -48,7 +53,6 @@ function PhysicalActivityForm({
           value={answers.weeklyFrequency}
         >
           <option value="">Selecione...</option>
-          <option value="0">Nenhuma atividade</option>
           <option value="1-2">1 a 2 vezes</option>
           <option value="3-4">3 a 4 vezes</option>
           <option value="5-6">5 a 6 vezes</option>
@@ -56,7 +60,7 @@ function PhysicalActivityForm({
         </select>
       </label>
 
-      <label className="block text-sm font-semibold text-slate-800">
+      <label className="block text-sm font-semibold text-slate-800 sm:col-start-1 sm:row-start-2">
         Frequência de ginásio *
         <select
           className={fieldClassName}
@@ -73,28 +77,61 @@ function PhysicalActivityForm({
         </select>
       </label>
 
-      <label className="block text-sm font-semibold text-slate-800">
-        Tipo de atividade
-        <select
-          className={fieldClassName}
-          name="trainingType"
-          onChange={(event) =>
-            onUpdateAnswer('trainingType', event.currentTarget.value)
-          }
-          value={answers.trainingType}
-        >
-          <option value="">Selecione...</option>
-          <option value="musculacao">Musculação</option>
-          <option value="cardio">Cardio</option>
-          <option value="funcional">Treino funcional</option>
-          <option value="yoga">Yoga</option>
-          <option value="esteira">Esteira</option>
-          <option value="caminhada">Caminhada</option>
-          <option value="outro">Outro</option>
-        </select>
-      </label>
+      <div className="sm:col-start-1 sm:row-start-3">
+        <YesNoSelector
+          inline
+          label="Uso de suplementos?"
+          onChange={(value) => onUpdateAnswer('usesSupplements', value)}
+          value={answers.usesSupplements}
+        />
+      </div>
 
-      <fieldset className="min-w-0">
+      <fieldset className="min-w-0 sm:col-start-2 sm:row-span-3 sm:row-start-2">
+        <legend className="text-sm font-semibold text-slate-800">
+          Tipos de atividade física
+        </legend>
+        <p className="mt-1 text-xs text-slate-600">
+          Pode selecionar mais do que uma opção.
+        </p>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {activityTypeOptions.map(({ value, label, requiresGym }) => {
+            const isDisabled =
+              isActivityTypeDisabled || (doesNotAttendGym && requiresGym)
+
+            return (
+              <label
+                className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-sm ${
+                  isDisabled
+                    ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                    : 'cursor-pointer border-slate-300 bg-white/90 text-slate-800 hover:border-teal-700'
+                }`}
+                key={value}
+              >
+                <input
+                  checked={answers.trainingType.includes(value)}
+                  className="h-4 w-4 accent-teal-700"
+                  disabled={isDisabled}
+                  name="trainingType"
+                  onChange={(event) => {
+                    const selectedTypes = event.currentTarget.checked
+                      ? [...answers.trainingType, value]
+                      : answers.trainingType.filter(
+                          (trainingType) => trainingType !== value,
+                        )
+
+                    onUpdateTrainingTypes(selectedTypes)
+                  }}
+                  type="checkbox"
+                  value={value}
+                />
+                {label}
+              </label>
+            )
+          })}
+        </div>
+      </fieldset>
+
+      <fieldset className="min-w-0 sm:col-start-1 sm:row-start-4">
         <legend className="text-sm font-semibold text-slate-800">
           Condições relevantes:
         </legend>
@@ -120,13 +157,6 @@ function PhysicalActivityForm({
           ))}
         </div>
       </fieldset>
-
-      <YesNoSelector
-        inline
-        label="Uso de suplementos?"
-        onChange={(value) => onUpdateAnswer('usesSupplements', value)}
-        value={answers.usesSupplements}
-      />
     </div>
   )
 }

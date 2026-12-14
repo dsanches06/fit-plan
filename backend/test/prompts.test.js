@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildReviewPrompt } from '../src/utils/prompts.js'
+import {
+  buildPlanPrompt,
+  buildReviewPrompt,
+} from '../src/utils/prompts.js'
 
 function getReviewRules(evaluationType) {
   const prompt = buildReviewPrompt({
@@ -53,4 +56,32 @@ test('combined review requires both seven-day plans', () => {
     ),
   )
   assert.ok(!rules.some((rule) => rule.includes('array vazio')))
+})
+
+test('plan prompt passes all selected activity types and gym availability', () => {
+  const prompt = JSON.parse(
+    buildPlanPrompt({
+      answers: {
+        practicesSport: 'sim',
+        weeklyFrequency: '3-4',
+        gymFrequency: 'nunca',
+        trainingType: ['caminhada', 'yoga', 'fitness'],
+      },
+      analysis: {},
+      metrics: {},
+      evaluationType: 'corporal',
+    }),
+  )
+
+  assert.deepEqual(prompt.activityPreferences.selectedTypes, [
+    'caminhada',
+    'yoga',
+    'fitness',
+  ])
+  assert.equal(prompt.activityPreferences.gymFrequency, 'nunca')
+  assert.equal(
+    prompt.activityPreferences.typeDefinitions.fitness,
+    'Atividades gerais de fitness que podem ser feitas em casa ou ao ar livre.',
+  )
+  assert.match(prompt.outputRules, /não incluir atividades que exigem ginásio/)
 })
