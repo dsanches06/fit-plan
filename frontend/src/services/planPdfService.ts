@@ -366,7 +366,7 @@ function drawCombinedUserSummary(layout: PdfLayout, request: PlanPdfRequest) {
   const { answers, result } = request
   const y = layout.y
   const gap = 2
-  const cardWidth = (CONTENT_WIDTH - gap * 2) / 3
+  const cardWidth = (CONTENT_WIDTH - 6 - gap * 2) / 3
   const cardHeight = 15
   const data = [
     { label: 'Idade', value: `${answers.age} anos` },
@@ -571,7 +571,7 @@ function drawTableHeading(
   let x = MARGIN
   columns.forEach(({ label, width }) => {
     const lines = pdf.splitTextToSize(label, width - 3)
-    pdf.text(lines, x + 1.5, y + 3.5, { maxWidth: width - 3 })
+    pdf.text(lines, x + 1.5, y + 3.5)
     x += width
     pdf.line(x, y, x, y + headerHeight)
   })
@@ -645,7 +645,6 @@ function drawTableRows(
 
     valueLines.forEach((lines, valueIndex) => {
       pdf.text(lines, x + 2, layout.y + paddingY + 1.8, {
-        maxWidth: columns[valueIndex + 1].width - 4,
         lineHeightFactor: 1.1,
       })
       x += columns[valueIndex + 1].width
@@ -654,7 +653,6 @@ function drawTableRows(
     pdf.setFont('helvetica', 'bold')
     pdf.setFontSize(6.3)
     pdf.text(dayLines, MARGIN + 2, layout.y + paddingY + 1.8, {
-      maxWidth: dayWidth,
       lineHeightFactor: 1.1,
     })
     if (detailLines.length > 0) {
@@ -663,7 +661,6 @@ function drawTableRows(
       const detailY =
         layout.y + paddingY + 2 + dayLines.length * lineHeight
       pdf.text(detailLines, MARGIN + 2, detailY, {
-        maxWidth: dayWidth,
         lineHeightFactor: 1.1,
       })
     }
@@ -683,13 +680,13 @@ function drawRecommendations(
   }
 
   const { pdf } = layout
-  const columns = Math.min(4, recommendations.length)
+  const columns = 3
   const gap = 2
   const cardWidth = (CONTENT_WIDTH - gap * (columns - 1)) / columns
   pdf.setFont('helvetica', 'normal')
   pdf.setFontSize(6.2)
   const wrapped = recommendations.map((item) =>
-    pdf.splitTextToSize(item, cardWidth - 6),
+    pdf.splitTextToSize(item, cardWidth - 8),
   )
   const rows = Array.from(
     { length: Math.ceil(recommendations.length / columns) },
@@ -699,9 +696,9 @@ function drawRecommendations(
     },
   )
   const rowHeights = rows.map((row) =>
-    Math.max(23, ...row.map((lines) => 12 + lines.length * 2.7)),
+    Math.max(23, ...row.map((lines) => 15 + lines.length * 2.7)),
   )
-  const totalHeight = 10 + rowHeights.reduce((sum, height) => sum + height, 0)
+  const totalHeight = 10 + rowHeights.reduce((sum, height) => sum + height + 2, 0)
 
   if (layout.y + totalHeight > CONTENT_BOTTOM) {
     startNextPage(layout)
@@ -728,9 +725,7 @@ function drawRecommendations(
       pdf.setFont('helvetica', 'normal')
       pdf.setFontSize(6.2)
       pdf.setTextColor(...DARK)
-      pdf.text(lines, x + cardWidth / 2, layout.y + 13, {
-        maxWidth: cardWidth - 6,
-        align: 'center',
+      pdf.text(lines, x + 4, layout.y + 13, {
         lineHeightFactor: 1.15,
       })
     })
@@ -759,37 +754,6 @@ function buildMealRows(entries: string[]): PdfTableRow[] {
       values: [...day.meals, day.highlight],
     }
   })
-}
-
-function buildCombinedRows(request: PlanPdfRequest): PdfTableRow[] {
-  return Array.from(
-    {
-      length: Math.max(
-        request.result.workoutPlan.length,
-        request.result.mealPlan.length,
-      ),
-    },
-    (_, index) => {
-      const workoutEntry = request.result.workoutPlan[index] ?? ''
-      const mealEntry = request.result.mealPlan[index] ?? ''
-      const workoutDay = parseWorkoutDay(workoutEntry, index)
-      const mealDay = parseMealDay(mealEntry, index)
-      const mainMeals = [
-        `Pequeno-almoço: ${mealDay.meals[0]}`,
-        `Almoço: ${mealDay.meals[1]}`,
-      ]
-
-      return {
-        day: workoutDay.day,
-        detail: `Dia ${index + 1}`,
-        values: [
-          workoutDay.plan || 'Não informado',
-          mainMeals.join('\n'),
-          [workoutDay.highlights[0], mealDay.highlight].filter(Boolean).join('\n'),
-        ],
-      }
-    },
-  )
 }
 
 function drawFooter(pdf: jsPDF, pageNumber: number, pageCount: number) {
@@ -864,14 +828,13 @@ function drawCombinedPlan(
   drawCombinedPlanCards(layout, request, images)
   drawTableRows(
     layout,
-    'Plano Semanal',
+    'Plano Corporal Personalizado Detalhado',
     [
-      { label: 'Dia da semana', width: 24 },
-      { label: 'Plano de treino', width: 51 },
-      { label: 'Plano alimentar', width: 78 },
-      { label: 'Destaques', width: CONTENT_WIDTH - 153 },
+      { label: 'Dia da semana', width: 25 },
+      { label: 'Plano de treino', width: 101 },
+      { label: 'Destaques', width: CONTENT_WIDTH - 126 },
     ],
-    buildCombinedRows(request),
+    buildWorkoutRows(request.result.workoutPlan),
   )
 
   startNextPage(layout)
