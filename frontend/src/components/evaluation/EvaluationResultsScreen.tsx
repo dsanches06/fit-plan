@@ -229,7 +229,7 @@ function EvaluationResultsScreen({
               </div>
 
               {isSenior && (
-                <p className="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+                <p className="mt-4 mb-4 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
                   Para pessoas com mais de 65 anos, os valores de referência do
                   IMC podem ser diferentes. Consulte um profissional de saúde
                   para interpretar este resultado.
