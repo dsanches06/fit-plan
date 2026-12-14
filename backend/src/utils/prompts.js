@@ -70,6 +70,32 @@ export function buildReviewPrompt({
   criticalRestrictions,
   evaluationType,
 }) {
+  const planRules =
+    evaluationType === 'corporal'
+      ? [
+          'workoutPlan deve conter exatamente 7 strings, uma por dia da semana.',
+          'Cada entrada de workoutPlan deve começar pelo dia. Não presumir um horário específico para treinar; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.',
+          'mealPlan deve ser um array vazio.',
+          'Usar dias completos: Segunda-feira, Terça-feira, Quarta-feira, Quinta-feira, Sexta-feira, Sábado e Domingo.',
+          'Quando não houver treino nesse dia, escrever claramente "Descanso".',
+        ]
+      : evaluationType === 'alimentar'
+        ? [
+            'mealPlan deve conter exatamente 7 strings, uma por dia da semana.',
+            'Cada entrada de mealPlan deve conter exclusivamente estes quatro períodos, nesta ordem: pequeno-almoço, almoço, lanche da tarde e jantar.',
+            'O único lanche permitido em mealPlan é o lanche da tarde. Remover qualquer lanche da manhã, ceia, snack ou outro período de refeição.',
+            'workoutPlan deve ser um array vazio.',
+            'Usar dias completos: Segunda-feira, Terça-feira, Quarta-feira, Quinta-feira, Sexta-feira, Sábado e Domingo.',
+          ]
+        : [
+            'workoutPlan e mealPlan devem conter exatamente 7 strings cada, uma por dia da semana.',
+            'Cada entrada de workoutPlan deve começar pelo dia. Não presumir um horário específico para treinar; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.',
+            'Cada entrada de mealPlan deve conter exclusivamente estes quatro períodos, nesta ordem: pequeno-almoço, almoço, lanche da tarde e jantar.',
+            'O único lanche permitido em mealPlan é o lanche da tarde. Remover qualquer lanche da manhã, ceia, snack ou outro período de refeição.',
+            'Usar dias completos: Segunda-feira, Terça-feira, Quarta-feira, Quinta-feira, Sexta-feira, Sábado e Domingo.',
+            'Quando não houver treino nesse dia, escrever claramente "Descanso".',
+          ]
+
   return JSON.stringify({
     task:
       'Rever o plano e devolver exatamente workoutPlan, mealPlan e recommendations.',
@@ -78,16 +104,7 @@ export function buildReviewPrompt({
     planText,
     rules: [
       'Cada campo deve ser um array de strings.',
-      'workoutPlan deve conter exatamente 7 strings, uma por dia da semana.',
-      'mealPlan deve conter exatamente 7 strings, uma por dia da semana.',
-      'Cada entrada de workoutPlan deve começar pelo dia. Não presumir um horário específico para treinar; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.',
-      'Cada entrada de mealPlan deve conter exclusivamente estes quatro períodos, nesta ordem: pequeno-almoço, almoço, lanche da tarde e jantar.',
-      'O único lanche permitido em mealPlan é o lanche da tarde. Remover qualquer lanche da manhã, ceia, snack ou outro período de refeição.',
-      'Usar dias completos: Segunda-feira, Terça-feira, Quarta-feira, Quinta-feira, Sexta-feira, Sábado e Domingo.',
-      'Quando não houver treino nesse dia, escrever claramente "Descanso".',
-      'Para corporal, mealPlan deve ser [].',
-      'Para alimentar, workoutPlan deve ser [].',
-      'Para ambas, ambos os planos devem ser preenchidos.',
+      ...planRules,
       'recommendations deve conter pelo menos 3 itens.',
       'Não devolver markdown nem texto fora do JSON.',
     ],

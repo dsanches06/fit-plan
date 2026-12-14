@@ -3,8 +3,7 @@
  * Envia os dados ao backend e apresenta o resultado ou o estado de erro.
  */
 
-import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   EvaluationPreparationScreen,
   EvaluationResultsScreen,
@@ -13,9 +12,8 @@ import {
 } from '../components/evaluation'
 import { createEvaluation } from '../services'
 import {
-  ERROR_REDIRECT_DELAY_MS,
   initialAnswers,
-  PREVIEW_FAILURE_DELAY_MS,
+  LONG_EVALUATION_NOTICE_DELAY_MS,
 } from '../utils'
 import type {
   AnswerChangeHandler,
@@ -26,19 +24,18 @@ import type {
 
 function EvaluationPage() {
   // Gere os passos, respostas, estado da API e resultado final.
-  const navigate = useNavigate()
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Answers>(initialAnswers)
   const [isEvaluationModalOpen, setIsEvaluationModalOpen] = useState(false)
   const [isPreparing, setIsPreparing] = useState(false)
+  const [isTakingLong, setIsTakingLong] = useState(false)
   const [hasEvaluationError, setHasEvaluationError] = useState(false)
-  const [redirectSeconds, setRedirectSeconds] = useState(
-    ERROR_REDIRECT_DELAY_MS / 1000,
-  )
+  const [evaluationErrorMessage, setEvaluationErrorMessage] = useState('')
   const [evaluationResult, setEvaluationResult] =
     useState<EvaluationResult | null>(null)
   const [evaluationType, setEvaluationType] =
     useState<EvaluationType>('ambas')
+  const evaluationRequestId = useRef(0)
   const age = Number(answers.age)
   const height = Number(answers.height)
   const weight = Number(answers.weight)
@@ -69,36 +66,21 @@ function EvaluationPage() {
         : Boolean(answers.goal && answers.foodPreference.length)
 
   useEffect(() => {
-    if (!isPreparing || hasEvaluationError || evaluationResult) {
+    if (
+      !isPreparing ||
+      isTakingLong ||
+      hasEvaluationError ||
+      evaluationResult
+    ) {
       return
     }
 
     const timeoutId = window.setTimeout(() => {
-      setRedirectSeconds(ERROR_REDIRECT_DELAY_MS / 1000)
-      setHasEvaluationError(true)
-    }, PREVIEW_FAILURE_DELAY_MS)
+      setIsTakingLong(true)
+    }, LONG_EVALUATION_NOTICE_DELAY_MS)
 
     return () => window.clearTimeout(timeoutId)
-  }, [evaluationResult, hasEvaluationError, isPreparing])
-
-  useEffect(() => {
-    if (!hasEvaluationError) {
-      return
-    }
-
-    const intervalId = window.setInterval(() => {
-      setRedirectSeconds((currentSeconds) =>
-        currentSeconds > 1 ? currentSeconds - 1 : 0,
-      )
-    }, 1000)
-
-    const timeoutId = window.setTimeout(() => navigate('/'), ERROR_REDIRECT_DELAY_MS)
-
-    return () => {
-      window.clearInterval(intervalId)
-      window.clearTimeout(timeoutId)
-    }
-  }, [hasEvaluationError, navigate])
+  }, [evaluationResult, hasEvaluationError, isPreparing, isTakingLong])
 
   // Atualiza um campo simples e limpa a frequência quando necessário.
   const updateAnswer: AnswerChangeHandler = (field, value) => {
@@ -194,9 +176,13 @@ function EvaluationPage() {
 
   async function handleProceed() {
     // Envia o questionário e aguarda o resultado completo da API.
+    const requestId = evaluationRequestId.current + 1
+    evaluationRequestId.current = requestId
     setIsEvaluationModalOpen(false)
     setEvaluationResult(null)
+    setIsTakingLong(false)
     setHasEvaluationError(false)
+    setEvaluationErrorMessage('')
     setIsPreparing(true)
 
     try {
@@ -205,21 +191,46 @@ function EvaluationPage() {
         answers,
         evaluationType,
       })
+
+      if (requestId !== evaluationRequestId.current) {
+        return
+      }
+
       setEvaluationResult(result)
-    } catch {
+    } catch (error) {
+      if (requestId !== evaluationRequestId.current) {
+        return
+      }
+
+      setEvaluationErrorMessage(
+        error instanceof Error
+          ? error.message
+          : 'Ocorreu um erro inesperado ao gerar a avaliação.',
+      )
       setHasEvaluationError(true)
     }
   }
 
   function handleNewEvaluation() {
+    evaluationRequestId.current += 1
     setStep(0)
     setAnswers(initialAnswers)
     setIsEvaluationModalOpen(false)
     setIsPreparing(false)
+    setIsTakingLong(false)
     setHasEvaluationError(false)
-    setRedirectSeconds(ERROR_REDIRECT_DELAY_MS / 1000)
+    setEvaluationErrorMessage('')
     setEvaluationResult(null)
     setEvaluationType('ambas')
+  }
+
+  function handleEditAnswers() {
+    evaluationRequestId.current += 1
+    setIsPreparing(false)
+    setIsTakingLong(false)
+    setHasEvaluationError(false)
+    setEvaluationErrorMessage('')
+    setIsEvaluationModalOpen(false)
   }
 
   if (evaluationResult) {
@@ -237,7 +248,10 @@ function EvaluationPage() {
     return (
       <EvaluationPreparationScreen
         hasError={hasEvaluationError}
-        redirectSeconds={redirectSeconds}
+        errorMessage={evaluationErrorMessage}
+        isTakingLong={isTakingLong}
+        onEditAnswers={handleEditAnswers}
+        onRetry={handleProceed}
       />
     )
   }

@@ -112,6 +112,5 @@ export const foodPreferenceOptions = [
   { value: 'outra', label: 'Outra' },
 ]
 
-// Tempos usados pelo estado de preparação e erro da avaliação.
-export const PREVIEW_FAILURE_DELAY_MS = 60000
-export const ERROR_REDIRECT_DELAY_MS = 5000
+// Tempo até informar que a avaliação pode estar a usar modelos alternativos.
+export const LONG_EVALUATION_NOTICE_DELAY_MS = 15000

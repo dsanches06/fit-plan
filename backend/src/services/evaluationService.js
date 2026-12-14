@@ -26,7 +26,15 @@ function getPipeline() {
     planProvider: new GeminiProvider({
       apiKey: config.geminiApiKey,
       model: config.geminiPlanModel,
+      fallbackModel: config.geminiFallbackModel,
     }),
+    planFallbackProviders: config.groqPlanModels.map(
+      (model) =>
+        new GroqProvider({
+          apiKey: config.groqApiKey,
+          model,
+        }),
+    ),
     reviewProvider: new GroqProvider({
       apiKey: config.groqApiKey,
       model: config.groqReviewModel,

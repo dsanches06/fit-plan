@@ -8,6 +8,7 @@ import BaseAIProvider from './BaseAIProvider.js'
 import {
   AIConfigurationError,
   AIProviderError,
+  isRetryableProviderError,
 } from './errors.js'
 
 export default class GroqProvider extends BaseAIProvider {
@@ -47,6 +48,7 @@ export default class GroqProvider extends BaseAIProvider {
       throw new AIProviderError(
         `Falha ao chamar o modelo Groq ${this.model}.`,
         error,
+        { retryable: isRetryableProviderError(error) },
       )
     }
   }
@@ -76,6 +78,7 @@ export default class GroqProvider extends BaseAIProvider {
       throw new AIProviderError(
         `Falha ao chamar o modelo Groq ${this.model}.`,
         error,
+        { retryable: isRetryableProviderError(error) },
       )
     }
   }

@@ -1,8 +1,9 @@
 /**
  * @fileoverview Pipeline de avaliação com três etapas:
- * Groq analisa, Gemini cria o plano e Groq revê o resultado.
+ * Groq analisa, Gemini ou Groq cria o plano e Groq revê o resultado.
  */
 
+import { AIProviderError } from './errors.js'
 import {
   analysisSchema,
   evaluationResultSchema,
@@ -32,9 +33,42 @@ function enforceEvaluationType(result, evaluationType) {
   return result
 }
 
+async function generatePlan(providers, request) {
+  for (let index = 0; index < providers.length; index += 1) {
+    const provider = providers[index]
+
+    try {
+      const planText = await provider.generateText(request)
+      if (planText.trim()) return planText
+
+      throw new AIProviderError(
+        `O modelo ${provider.name} ${provider.model} devolveu uma resposta vazia.`,
+        new Error('Resposta vazia.'),
+        { retryable: true },
+      )
+    } catch (error) {
+      const nextProvider = providers[index + 1]
+      if (
+        !(error instanceof AIProviderError) ||
+        !error.retryable ||
+        !nextProvider
+      ) {
+        throw error
+      }
+
+      console.warn(
+        `Falha transitória no modelo ${provider.name} ${provider.model}; a tentar ${nextProvider.name} ${nextProvider.model}.`,
+      )
+    }
+  }
+
+  throw new Error('Não foi possível gerar o plano com os modelos disponíveis.')
+}
+
 export default function createEvaluationPipeline({
   analysisProvider,
   planProvider,
+  planFallbackProviders = [],
   reviewProvider,
 }) {
   // Liga os três provedores numa única operação de avaliação.
@@ -60,7 +94,7 @@ export default function createEvaluationPipeline({
       )
 
       // Etapa 2: Gemini cria o plano detalhado em texto.
-      const planText = await planProvider.generateText({
+      const planRequest = {
         systemPrompt: PLAN_SYSTEM_PROMPT,
         userPrompt: buildPlanPrompt({
           analysis,
@@ -69,11 +103,11 @@ export default function createEvaluationPipeline({
         }),
         temperature: 0.4,
         maxTokens: 8192,
-      })
-
-      if (!planText.trim()) {
-        throw new Error('Modelo de plano devolveu uma resposta vazia.')
       }
+      const planText = await generatePlan(
+        [planProvider, ...planFallbackProviders],
+        planRequest,
+      )
 
       // Etapa 3: Groq revê o plano e devolve o JSON final.
       const reviewText = await reviewProvider.generateJson({
