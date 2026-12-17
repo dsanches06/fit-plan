@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import alimentarPlanImage from '../../../assets/plano_alimentar.png'
+import corporalPlanImage from '../../../assets/plano_corporal.png'
 import {
   foodPreferenceOptions,
   getMealPlanHighlight,
@@ -316,8 +317,14 @@ export function CombinedSummaryCards({
             Plano Corporal Personalizado
           </h2>
         </header>
-        <div className="flex-1 p-4">
-          <div className="grid grid-cols-3 gap-2">
+        <div className="relative flex-1 p-4">
+          <img
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute right-2 bottom-2 z-0 h-36 w-[42%] object-contain object-bottom"
+            src={corporalPlanImage}
+          />
+          <div className="relative z-10 grid grid-cols-3 gap-2">
             <SummaryMetric
               label="Tipo de plano"
               value={selectedEvaluation}
@@ -364,6 +371,28 @@ export function CombinedSummaryCards({
               value={`${workoutSummary.trainingDays} por semana`}
               Icon={CalendarDays}
             />
+            <section className="col-span-3 grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-end gap-2 pt-1">
+              <div>
+                <h3 className="text-sm font-bold text-teal-900">
+                  Preferências Corporais
+                </h3>
+                <ul className="mt-2 space-y-1.5">
+                  {workoutSummary.highlights.map((item) => (
+                    <li
+                      className="flex items-start gap-1.5 text-xs leading-tight text-slate-800"
+                      key={item}
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div aria-hidden="true" />
+            </section>
           </div>
         </div>
       </article>

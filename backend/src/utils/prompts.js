@@ -97,6 +97,7 @@ export function buildReviewPrompt({
         ? [
             'mealPlan deve conter exatamente 7 strings, uma por dia da semana.',
             'Cada entrada de mealPlan deve conter exclusivamente estes quatro períodos, nesta ordem: pequeno-almoço, almoço, lanche da tarde e jantar.',
+            'Cada entrada deve começar pelo dia e usar ponto e vírgula para separar os períodos, no formato: "Segunda-feira: pequeno-almoço: descrição; almoço: descrição; lanche da tarde: descrição; jantar: descrição".',
             'O único lanche permitido em mealPlan é o lanche da tarde. Remover qualquer lanche da manhã, ceia, snack ou outro período de refeição.',
             'workoutPlan deve ser um array vazio.',
             'Usar dias completos: Segunda-feira, Terça-feira, Quarta-feira, Quinta-feira, Sexta-feira, Sábado e Domingo.',
@@ -105,6 +106,7 @@ export function buildReviewPrompt({
             'workoutPlan e mealPlan devem conter exatamente 7 strings cada, uma por dia da semana.',
             'Cada entrada de workoutPlan deve começar pelo dia. Não presumir um horário específico para treinar; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.',
             'Cada entrada de mealPlan deve conter exclusivamente estes quatro períodos, nesta ordem: pequeno-almoço, almoço, lanche da tarde e jantar.',
+            'Cada entrada alimentar deve começar pelo dia e usar ponto e vírgula para separar os períodos, no formato: "Segunda-feira: pequeno-almoço: descrição; almoço: descrição; lanche da tarde: descrição; jantar: descrição".',
             'O único lanche permitido em mealPlan é o lanche da tarde. Remover qualquer lanche da manhã, ceia, snack ou outro período de refeição.',
             'Usar dias completos: Segunda-feira, Terça-feira, Quarta-feira, Quinta-feira, Sexta-feira, Sábado e Domingo.',
             'Quando não houver treino nesse dia, escrever claramente "Descanso".',

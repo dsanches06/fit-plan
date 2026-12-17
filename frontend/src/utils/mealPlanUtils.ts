@@ -49,20 +49,30 @@ export function parseMealDay(entry: string, index: number): MealDay {
   const day = weekDays[index] ?? `Dia ${index + 1}`
   const dayPattern = new RegExp(`^${day}\\s*(?:-|—|:)\\s*`, 'i')
   const content = normalized.replace(dayPattern, '').trim() || normalized
-  const parts = content
-    .split(/\s*(?:;|\|)\s*/)
-    .map((part) => part.trim())
-    .filter(Boolean)
 
-  const meals = MEAL_PERIOD_LABELS.map((label) => {
-    const exact = parts.find((part) =>
-      part.toLowerCase().startsWith(label.toLowerCase()),
-    )
-    const withoutLabel = exact
-      ? exact.replace(new RegExp(`^${label}\\s*(?:-|—|:)\\s*`, 'i'), '')
-      : ''
+  const mealMarkerPattern =
+    /pequeno\s*[-–—]?\s*almoço|lanche\s+da\s+tarde|almoço|jantar/gi
+  const mealMatches = Array.from(content.matchAll(mealMarkerPattern))
+  const meals = ['Não informado', 'Não informado', 'Não informado', 'Não informado']
 
-    return withoutLabel || 'Não informado'
+  mealMatches.forEach((match, matchIndex) => {
+    const marker = match[0].toLowerCase()
+    const mealIndex =
+      marker.startsWith('pequeno') ? 0
+        : marker.startsWith('lanche') ? 2
+          : marker === 'almoço' ? 1
+            : 3
+    const valueStart = (match.index ?? 0) + match[0].length
+    const valueEnd =
+      mealMatches[matchIndex + 1]?.index ?? content.length
+    const value = content
+      .slice(valueStart, valueEnd)
+      .replace(/^\s*(?:[-–—,:;]|\||\r?\n)\s*/, '')
+      .replace(/\s*(?:;|\||\r?\n)\s*$/, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim()
+
+    if (value) meals[mealIndex] = value
   })
 
   return { day, meals, highlight: getMealPlanHighlight(content) }
