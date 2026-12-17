@@ -31,6 +31,7 @@ function PhysicalActivityForm({
   // Apresenta atividade fora do ginásio, frequência, condições e suplementos.
   const doesNotPracticeOutsideGym = answers.practicesSport === 'nao'
   const doesNotAttendGym = answers.gymFrequency === 'nunca'
+  const isWeeklyFrequencyRequired = !doesNotPracticeOutsideGym
   const attendsGym =
     Boolean(answers.gymFrequency) && !doesNotAttendGym
 
@@ -49,11 +50,9 @@ function PhysicalActivityForm({
         {doesNotPracticeOutsideGym ? '' : ' *'}
         <select
           className={`${getFieldValidationClassName(
-            doesNotPracticeOutsideGym
-              ? null
-              : answers.weeklyFrequency
-                ? true
-                : null,
+            isWeeklyFrequencyRequired
+              ? Boolean(answers.weeklyFrequency)
+              : null,
           )} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
           disabled={doesNotPracticeOutsideGym}
           name="weeklyFrequency"
@@ -61,6 +60,9 @@ function PhysicalActivityForm({
             onUpdateAnswer('weeklyFrequency', event.currentTarget.value)
           }
           required={!doesNotPracticeOutsideGym}
+          aria-invalid={
+            isWeeklyFrequencyRequired && !answers.weeklyFrequency
+          }
           value={answers.weeklyFrequency}
         >
           <option value="">Selecione...</option>
@@ -75,8 +77,9 @@ function PhysicalActivityForm({
         Frequência de ginásio *
         <select
           className={getFieldValidationClassName(
-            answers.gymFrequency ? true : null,
+            Boolean(answers.gymFrequency),
           )}
+          aria-invalid={!answers.gymFrequency}
           name="gymFrequency"
           onChange={(event) => onUpdateGymFrequency(event.currentTarget.value)}
           required

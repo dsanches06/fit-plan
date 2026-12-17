@@ -40,9 +40,8 @@ function GoalPreferencesForm({
   const hasOtherDietaryPreference = answers.foodPreference.some(
     (preference) => preference !== 'sem-restricoes',
   )
-  const foodPreferenceGroupClassName = answers.foodPreference.length
-    ? 'rounded-lg border border-emerald-300 bg-emerald-50/40 p-3'
-    : 'rounded-lg border border-slate-200 p-3'
+  const foodPreferenceGroupClassName =
+    'rounded-lg border border-slate-200 p-3'
   const isFoodPreferenceDisabled = (value: string) =>
     value === 'sem-restricoes'
       ? hasFoodAllergies || hasDiabetes || hasOtherDietaryPreference

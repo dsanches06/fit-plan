@@ -29,7 +29,7 @@ export const steps = [
   {
     label: 'Objetivos',
     title: 'Objetivos e Preferências',
-    description: 'Qual é o seu principal objetivo?',
+    description: 'Qual é o seu principal objetivo? *',
     Icon: Target,
   },
 ]
