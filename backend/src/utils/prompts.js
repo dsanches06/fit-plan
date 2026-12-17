@@ -33,6 +33,8 @@ Não inventes dados e não acrescentes diagnóstico médico.
 export function buildAnalysisPrompt({ answers, metrics, evaluationType }) {
   return JSON.stringify({
     task: 'Analisar o perfil e devolver JSON com profileSummary, criticalRestrictions e riskFlags.',
+    activityContext:
+      'practicesSport e weeklyFrequency referem-se apenas a atividade física fora do ginásio. gymFrequency representa a frequência no ginásio de forma independente; responder "não" a practicesSport não significa que não treine no ginásio.',
     evaluationType,
     answers,
     calculatedMetrics: metrics,
@@ -54,19 +56,31 @@ export function buildPlanPrompt({
     calculatedMetrics: metrics,
     activityPreferences: {
       practicesSport: answers.practicesSport,
+      practicesSportMeaning:
+        'Indica apenas atividade física fora do ginásio; não indica se a pessoa frequenta o ginásio.',
       weeklyFrequency: answers.weeklyFrequency,
+      weeklyFrequencyMeaning:
+        'Frequência semanal de atividade física fora do ginásio.',
       gymFrequency: answers.gymFrequency,
       selectedTypes: answers.trainingType,
       typeDefinitions: {
-        fitness: 'Atividades gerais de fitness que podem ser feitas em casa ou ao ar livre.',
+        musculacao: 'Atividade realizada no ginásio.',
+        cardio: 'Atividade realizada no ginásio.',
+        funcional: 'Treino funcional realizado no ginásio.',
+        yoga: 'Atividade realizada no ginásio.',
+        esteira: 'Caminhada ou corrida realizada na passadeira do ginásio.',
+        caminhada: 'Caminhada ao ar livre, fora do ginásio.',
+        fitness: 'Atividade de fitness realizada no ginásio.',
+        outro:
+          'Outra atividade, realizada fora do ginásio ou no ginásio conforme as respostas.',
       },
     },
     outputRules:
       evaluationType === 'corporal'
-        ? 'Criar apenas um plano semanal de treino e atividade física, de segunda-feira a domingo. Considerar os tipos de atividade selecionados, distribuí-los de forma equilibrada e não incluir atividades que exigem ginásio se a frequência de ginásio for "nunca". Não presumir um horário específico; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.'
+        ? 'Criar apenas um plano semanal de treino e atividade física, de segunda-feira a domingo. Interpretar practicesSport como atividade fora do ginásio. A resposta "não" não significa ausência de treino no ginásio. Considerar os tipos de atividade selecionados, distribuí-los de forma equilibrada e não incluir atividades que exigem ginásio se a frequência de ginásio for "nunca". Não presumir um horário específico; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.'
         : evaluationType === 'alimentar'
           ? 'Criar apenas um plano semanal alimentar, de segunda-feira a domingo. Em cada dia, incluir exclusivamente pequeno-almoço, almoço, lanche da tarde e jantar. Não incluir lanche da manhã, ceia ou qualquer outra refeição.'
-          : 'Criar plano semanal de treino e plano semanal alimentar. Considerar os tipos de atividade selecionados, distribuí-los de forma equilibrada e não incluir atividades que exigem ginásio se a frequência de ginásio for "nunca". Em cada dia do plano alimentar, incluir exclusivamente pequeno-almoço, almoço, lanche da tarde e jantar. Não incluir lanche da manhã, ceia ou qualquer outra refeição. Não presumir um horário específico para treinar; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.',
+          : 'Criar plano semanal de treino e plano semanal alimentar. Interpretar practicesSport como atividade fora do ginásio. A resposta "não" não significa ausência de treino no ginásio. Considerar os tipos de atividade selecionados, distribuí-los de forma equilibrada e não incluir atividades que exigem ginásio se a frequência de ginásio for "nunca". Em cada dia do plano alimentar, incluir exclusivamente pequeno-almoço, almoço, lanche da tarde e jantar. Não incluir lanche da manhã, ceia ou qualquer outra refeição. Não presumir um horário específico para treinar; deixar o horário flexível e indicar no máximo uma sessão de treino por dia.',
     mealPlanRules:
       evaluationType === 'corporal'
         ? undefined

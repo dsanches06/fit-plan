@@ -17,7 +17,15 @@ const activityType = z.enum([
   'fitness',
   'outro',
 ])
-const gymRequiredActivityTypes = new Set(['musculacao', 'esteira'])
+const gymRequiredActivityTypes = new Set([
+  'musculacao',
+  'cardio',
+  'funcional',
+  'yoga',
+  'esteira',
+  'fitness',
+])
+const outsideGymFrequencies = new Set(['1-2', '3-4', '5-6', 'diaria'])
 const trainingTypes = z.preprocess(
   (value) => {
     if (typeof value !== 'string') return value
@@ -65,11 +73,34 @@ const answersSchema = z
       .min(1),
   })
   .superRefine((answers, context) => {
-    if (answers.practicesSport === 'nao' && answers.trainingType.length > 0) {
+    if (
+      answers.practicesSport === 'sim' &&
+      !outsideGymFrequencies.has(answers.weeklyFrequency)
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['weeklyFrequency'],
+        message:
+          'Informe uma frequência válida para atividade fora do ginásio.',
+      })
+    }
+
+    if (answers.practicesSport === 'nao' && answers.weeklyFrequency) {
+      context.addIssue({
+        code: 'custom',
+        path: ['weeklyFrequency'],
+        message: 'A frequência fora do ginásio deve ficar vazia.',
+      })
+    }
+
+    if (
+      answers.practicesSport === 'nao' &&
+      answers.trainingType.includes('caminhada')
+    ) {
       context.addIssue({
         code: 'custom',
         path: ['trainingType'],
-        message: 'Não selecione atividades se não pratica atividade física.',
+        message: 'A caminhada requer atividade física fora do ginásio.',
       })
     }
 
@@ -81,6 +112,19 @@ const answersSchema = z
         code: 'custom',
         path: ['trainingType'],
         message: 'Selecione atividades compatíveis com a frequência de ginásio.',
+      })
+    }
+
+    if (
+      answers.gymFrequency === 'nunca' &&
+      answers.practicesSport === 'nao' &&
+      answers.trainingType.includes('outro')
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['trainingType'],
+        message:
+          'A opção "Outro" requer atividade fora do ginásio ou frequência de ginásio.',
       })
     }
   })

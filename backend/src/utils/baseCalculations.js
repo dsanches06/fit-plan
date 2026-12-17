@@ -5,22 +5,25 @@
 
 // Define o fator de atividade usado na estimativa de calorias.
 function getActivityFactor(answers) {
-  if (answers.practicesSport === 'nao') {
-    return 1.2
-  }
+  const outsideGymFactor =
+    answers.practicesSport !== 'sim'
+      ? 1.2
+      : answers.weeklyFrequency === 'diaria'
+        ? 1.725
+        : answers.weeklyFrequency === '5-6' ||
+            answers.weeklyFrequency === '3-4'
+          ? 1.55
+          : 1.375
+  const gymFactor =
+    answers.gymFrequency === '5+'
+      ? 1.725
+      : answers.gymFrequency === '3-4'
+        ? 1.55
+        : answers.gymFrequency === '1-2'
+          ? 1.375
+          : 1.2
 
-  if (answers.weeklyFrequency === 'diaria') {
-    return 1.725
-  }
-
-  if (
-    answers.weeklyFrequency === '5-6' ||
-    answers.weeklyFrequency === '3-4'
-  ) {
-    return 1.55
-  }
-
-  return 1.375
+  return Math.max(outsideGymFactor, gymFactor)
 }
 
 // Converte o IMC numa classificação de referência.

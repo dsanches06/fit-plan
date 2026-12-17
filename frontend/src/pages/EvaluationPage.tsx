@@ -40,7 +40,7 @@ function EvaluationPage() {
   const evaluationRequestId = useRef(0)
   const age = Number(answers.age)
   const isSenior = age > 65
-  const doesNotPracticeSport = answers.practicesSport === 'nao'
+  const doesNotPracticeOutsideGym = answers.practicesSport === 'nao'
   const canContinue =
     step === 0
       ? Boolean(
@@ -54,7 +54,7 @@ function EvaluationPage() {
         )
       : step === 1
         ? Boolean(answers.gymFrequency) &&
-          (doesNotPracticeSport ||
+          (doesNotPracticeOutsideGym ||
             (answers.practicesSport === 'sim' &&
               Boolean(answers.weeklyFrequency)))
         : Boolean(answers.goal && answers.foodPreference.length)
@@ -76,13 +76,22 @@ function EvaluationPage() {
     return () => window.clearTimeout(timeoutId)
   }, [evaluationResult, hasEvaluationError, isPreparing, isTakingLong])
 
-  // Atualiza um campo simples e limpa a frequência quando necessário.
+  // Atualiza um campo simples e limpa respostas incompatíveis.
   const updateAnswer: AnswerChangeHandler = (field, value) => {
     setAnswers((currentAnswers) => ({
       ...currentAnswers,
       [field]: value,
       ...(field === 'practicesSport' && value === 'nao'
-        ? { weeklyFrequency: '', trainingType: [] }
+        ? {
+            weeklyFrequency: '',
+            trainingType: currentAnswers.trainingType.filter(
+              (trainingType) =>
+                isGymRequiredActivityType(trainingType) ||
+                (trainingType === 'outro' &&
+                  currentAnswers.gymFrequency !== '' &&
+                  currentAnswers.gymFrequency !== 'nunca'),
+            ),
+          }
         : {}),
     }))
   }
@@ -99,13 +108,21 @@ function EvaluationPage() {
     setAnswers((currentAnswers) => ({
       ...currentAnswers,
       gymFrequency: value,
-      ...(value === 'nunca'
-        ? {
-            trainingType: currentAnswers.trainingType.filter(
-              (trainingType) => !isGymRequiredActivityType(trainingType),
-            ),
-          }
-        : {}),
+      trainingType: currentAnswers.trainingType.filter((trainingType) => {
+        if (isGymRequiredActivityType(trainingType)) {
+          return Boolean(value) && value !== 'nunca'
+        }
+        if (trainingType === 'caminhada') {
+          return currentAnswers.practicesSport === 'sim'
+        }
+        if (trainingType === 'outro') {
+          return (
+            currentAnswers.practicesSport === 'sim' ||
+            (Boolean(value) && value !== 'nunca')
+          )
+        }
+        return true
+      }),
     }))
   }
 

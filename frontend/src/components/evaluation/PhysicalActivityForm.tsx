@@ -28,38 +28,39 @@ function PhysicalActivityForm({
   onUpdateHealthCondition,
   onUpdateTrainingTypes,
 }: PhysicalActivityFormProps) {
-  // Apresenta atividade, frequência, condições e suplementos.
-  // Sem atividade física, a frequência e o tipo ficam desativados.
-  const doesNotPracticeSport = answers.practicesSport === 'nao'
-  const isActivityTypeDisabled = answers.practicesSport !== 'sim'
+  // Apresenta atividade fora do ginásio, frequência, condições e suplementos.
+  const doesNotPracticeOutsideGym = answers.practicesSport === 'nao'
   const doesNotAttendGym = answers.gymFrequency === 'nunca'
+  const attendsGym =
+    Boolean(answers.gymFrequency) && !doesNotAttendGym
 
   return (
     <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
       <YesNoSelector
         inline
-        label="Pratica atividade física?"
+        label="Pratica atividade física fora do ginásio?"
         onChange={(value) => onUpdateAnswer('practicesSport', value)}
         required
         value={answers.practicesSport}
       />
 
       <label className="block text-sm font-semibold text-slate-800">
-        Frequência semanal{doesNotPracticeSport ? '' : ' *'}
+        Frequência semanal fora do ginásio
+        {doesNotPracticeOutsideGym ? '' : ' *'}
         <select
           className={`${getFieldValidationClassName(
-            doesNotPracticeSport
+            doesNotPracticeOutsideGym
               ? null
               : answers.weeklyFrequency
                 ? true
                 : null,
           )} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
-          disabled={doesNotPracticeSport}
+          disabled={doesNotPracticeOutsideGym}
           name="weeklyFrequency"
           onChange={(event) =>
             onUpdateAnswer('weeklyFrequency', event.currentTarget.value)
           }
-          required={!doesNotPracticeSport}
+          required={!doesNotPracticeOutsideGym}
           value={answers.weeklyFrequency}
         >
           <option value="">Selecione...</option>
@@ -103,12 +104,19 @@ function PhysicalActivityForm({
           Tipos de atividade física
         </legend>
         <p className="mt-1 text-xs text-slate-600">
-          Pode selecionar mais do que uma opção.
+          Pode selecionar várias opções. Musculação, cardio, funcional, yoga,
+          esteira e fitness são atividades de ginásio; caminhada é feita fora.
+          “Outro” pode ser usado para qualquer local.
         </p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {activityTypeOptions.map(({ value, label, requiresGym }) => {
-            const isDisabled =
-              isActivityTypeDisabled || (doesNotAttendGym && requiresGym)
+            const isDisabled = requiresGym
+              ? !attendsGym
+              : value === 'caminhada'
+                ? answers.practicesSport !== 'sim'
+                : value === 'outro'
+                  ? !attendsGym && answers.practicesSport !== 'sim'
+                  : false
 
             return (
               <label

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  buildAnalysisPrompt,
   buildPlanPrompt,
   buildReviewPrompt,
 } from '../src/utils/prompts.js'
@@ -58,14 +59,27 @@ test('combined review requires both seven-day plans', () => {
   assert.ok(!rules.some((rule) => rule.includes('array vazio')))
 })
 
+test('analysis prompt distinguishes outside activity from gym attendance', () => {
+  const prompt = JSON.parse(
+    buildAnalysisPrompt({
+      answers: { practicesSport: 'nao', gymFrequency: '1-2' },
+      metrics: {},
+      evaluationType: 'corporal',
+    }),
+  )
+
+  assert.match(prompt.activityContext, /fora do ginásio/)
+  assert.match(prompt.activityContext, /forma independente/)
+})
+
 test('plan prompt passes all selected activity types and gym availability', () => {
   const prompt = JSON.parse(
     buildPlanPrompt({
       answers: {
-        practicesSport: 'sim',
-        weeklyFrequency: '3-4',
-        gymFrequency: 'nunca',
-        trainingType: ['caminhada', 'yoga', 'fitness'],
+        practicesSport: 'nao',
+        weeklyFrequency: '',
+        gymFrequency: '1-2',
+        trainingType: ['musculacao', 'yoga', 'fitness'],
       },
       analysis: {},
       metrics: {},
@@ -74,14 +88,19 @@ test('plan prompt passes all selected activity types and gym availability', () =
   )
 
   assert.deepEqual(prompt.activityPreferences.selectedTypes, [
-    'caminhada',
+    'musculacao',
     'yoga',
     'fitness',
   ])
-  assert.equal(prompt.activityPreferences.gymFrequency, 'nunca')
+  assert.equal(prompt.activityPreferences.gymFrequency, '1-2')
+  assert.match(
+    prompt.activityPreferences.practicesSportMeaning,
+    /fora do ginásio/,
+  )
   assert.equal(
     prompt.activityPreferences.typeDefinitions.fitness,
-    'Atividades gerais de fitness que podem ser feitas em casa ou ao ar livre.',
+    'Atividade de fitness realizada no ginásio.',
   )
+  assert.match(prompt.outputRules, /não significa ausência de treino no ginásio/)
   assert.match(prompt.outputRules, /não incluir atividades que exigem ginásio/)
 })

@@ -53,12 +53,12 @@ export const initialAnswers: Answers = {
 
 export const activityTypeOptions = [
   { value: 'musculacao', label: 'Musculação', requiresGym: true },
-  { value: 'cardio', label: 'Cardio', requiresGym: false },
-  { value: 'funcional', label: 'Treino funcional', requiresGym: false },
-  { value: 'yoga', label: 'Yoga', requiresGym: false },
+  { value: 'cardio', label: 'Cardio', requiresGym: true },
+  { value: 'funcional', label: 'Treino funcional', requiresGym: true },
+  { value: 'yoga', label: 'Yoga', requiresGym: true },
   { value: 'esteira', label: 'Esteira', requiresGym: true },
   { value: 'caminhada', label: 'Caminhada', requiresGym: false },
-  { value: 'fitness', label: 'Fitness', requiresGym: false },
+  { value: 'fitness', label: 'Fitness', requiresGym: true },
   { value: 'outro', label: 'Outro', requiresGym: false },
 ] as const
 
