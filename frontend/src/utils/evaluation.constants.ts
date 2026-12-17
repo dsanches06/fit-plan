@@ -72,6 +72,29 @@ export function isGymRequiredActivityType(value: string): boolean {
 export const fieldClassName =
   'mt-2 h-11 w-full rounded-lg border border-slate-300 bg-white/90 px-3 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15'
 
+export function isNumberWithinRange(
+  value: string,
+  min: number,
+  max: number,
+): boolean {
+  if (!value.trim()) return false
+
+  const number = Number(value)
+  return Number.isInteger(number) && number >= min && number <= max
+}
+
+export function getFieldValidationClassName(
+  isValid: boolean | null,
+): string {
+  if (isValid === null) return fieldClassName
+
+  const validationClassName = isValid
+    ? 'border-emerald-500 bg-emerald-50 focus:border-emerald-600 focus:ring-emerald-500/20'
+    : 'border-red-500 bg-red-50 focus:border-red-600 focus:ring-red-500/20'
+
+  return `${fieldClassName} ${validationClassName}`
+}
+
 export const goalOptions = [
   {
     value: 'emagrecer',

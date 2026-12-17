@@ -10,6 +10,7 @@ type YesNoSelectorProps = {
   onChange: (value: Exclude<YesNoValue, ''>) => void
   disabled?: boolean
   inline?: boolean
+  required?: boolean
 }
 
 function YesNoSelector({
@@ -18,6 +19,7 @@ function YesNoSelector({
   onChange,
   disabled = false,
   inline = false,
+  required = false,
 }: YesNoSelectorProps) {
   // Renderiza dois botões exclusivos para Sim/Não.
   const buttonClassName =
@@ -32,8 +34,10 @@ function YesNoSelector({
       <legend className="sr-only">{label}</legend>
       <span className="block text-sm font-semibold text-slate-800">
         {label}
+        {required ? ' *' : ''}
       </span>
       <div
+        aria-required={required}
         className={`flex gap-2 ${
           inline ? 'w-[152px] shrink-0 sm:mt-2 sm:w-full' : 'mt-2 w-full'
         }`}

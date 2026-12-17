@@ -168,7 +168,11 @@ function QuestionnaireForm({
                     : 'Estas informações ajudam a criar um plano seguro e eficaz.'}
                 </p>
 
-                <div className="relative z-10 mt-auto grid grid-cols-2 gap-3 pt-5">
+                <div
+                  className={`relative z-10 mt-auto grid gap-3 pt-5 ${
+                    canContinue ? 'grid-cols-2' : 'grid-cols-1'
+                  }`}
+                >
                   {step === 0 ? (
                     <Link
                       className="inline-flex h-11 items-center justify-center rounded-full border border-teal-700 bg-white px-4 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50"
@@ -185,14 +189,15 @@ function QuestionnaireForm({
                       {step === 1 ? 'Anterior' : 'Voltar'}
                     </button>
                   )}
-                  <button
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-teal-700 px-4 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
-                    disabled={!canContinue}
-                    type="submit"
-                  >
-                    Seguinte
-                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                  </button>
+                  {canContinue && (
+                    <button
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-teal-700 px-4 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800"
+                      type="submit"
+                    >
+                      Seguinte
+                      <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               </>
             )}
@@ -362,14 +367,15 @@ function QuestionnaireForm({
                     ? 'Estes dados serão usados para calcular o seu IMC e personalizar o seu plano.'
                     : 'Estas informações ajudam a criar um plano seguro e eficaz.'}
                 </p>
-                <button
-                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-end rounded-full bg-teal-700 px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:bg-slate-300 sm:-translate-y-0.5"
-                  disabled={!canContinue}
-                  type="submit"
-                >
-                  Seguinte
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
+                {canContinue && (
+                  <button
+                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 self-end rounded-full bg-teal-700 px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 sm:-translate-y-0.5"
+                    type="submit"
+                  >
+                    Seguinte
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
               </div>
             )}
           </form>

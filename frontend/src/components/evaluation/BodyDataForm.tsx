@@ -3,7 +3,10 @@
  * Recolhe idade, sexo, altura e peso com limites de validade.
  */
 
-import { fieldClassName } from '../../utils'
+import {
+  getFieldValidationClassName,
+  isNumberWithinRange,
+} from '../../utils'
 import type {
   AnswerChangeHandler,
   Answers,
@@ -19,13 +22,20 @@ function BodyDataForm({
   onUpdateAnswer,
 }: BodyDataFormProps) {
   // Apresenta os dados corporais obrigatórios.
+  const isAgeValid = isNumberWithinRange(answers.age, 18, 80)
+  const isHeightValid = isNumberWithinRange(answers.height, 130, 230)
+  const isWeightValid = isNumberWithinRange(answers.weight, 35, 300)
+
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-5">
       <label className="block text-sm font-semibold text-slate-800">
         Idade *
         <input
           aria-describedby="age-restriction"
-          className={fieldClassName}
+          aria-invalid={Boolean(answers.age) && !isAgeValid}
+          className={getFieldValidationClassName(
+            answers.age ? isAgeValid : null,
+          )}
           max="80"
           min="18"
           name="age"
@@ -48,7 +58,9 @@ function BodyDataForm({
       <label className="block text-sm font-semibold text-slate-800">
         Sexo *
         <select
-          className={fieldClassName}
+          className={getFieldValidationClassName(
+            answers.sex ? true : null,
+          )}
           name="sex"
           onChange={(event) => onUpdateAnswer('sex', event.currentTarget.value)}
           required
@@ -65,7 +77,10 @@ function BodyDataForm({
         Altura (cm) *
         <input
           aria-describedby="height-restriction"
-          className={fieldClassName}
+          aria-invalid={Boolean(answers.height) && !isHeightValid}
+          className={getFieldValidationClassName(
+            answers.height ? isHeightValid : null,
+          )}
           max="230"
           min="130"
           name="height"
@@ -89,7 +104,10 @@ function BodyDataForm({
         Peso atual (kg) *
         <input
           aria-describedby="weight-restriction"
-          className={fieldClassName}
+          aria-invalid={Boolean(answers.weight) && !isWeightValid}
+          className={getFieldValidationClassName(
+            answers.weight ? isWeightValid : null,
+          )}
           max="300"
           min="35"
           name="weight"

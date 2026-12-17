@@ -4,7 +4,10 @@
  */
 
 import YesNoSelector from './YesNoSelector'
-import { activityTypeOptions, fieldClassName } from '../../utils'
+import {
+  activityTypeOptions,
+  getFieldValidationClassName,
+} from '../../utils'
 import type {
   AnswerChangeHandler,
   Answers,
@@ -37,13 +40,20 @@ function PhysicalActivityForm({
         inline
         label="Pratica atividade física?"
         onChange={(value) => onUpdateAnswer('practicesSport', value)}
+        required
         value={answers.practicesSport}
       />
 
       <label className="block text-sm font-semibold text-slate-800">
         Frequência semanal{doesNotPracticeSport ? '' : ' *'}
         <select
-          className={`${fieldClassName} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
+          className={`${getFieldValidationClassName(
+            doesNotPracticeSport
+              ? null
+              : answers.weeklyFrequency
+                ? true
+                : null,
+          )} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
           disabled={doesNotPracticeSport}
           name="weeklyFrequency"
           onChange={(event) =>
@@ -63,7 +73,9 @@ function PhysicalActivityForm({
       <label className="block text-sm font-semibold text-slate-800 sm:col-start-1 sm:row-start-2">
         Frequência de ginásio *
         <select
-          className={fieldClassName}
+          className={getFieldValidationClassName(
+            answers.gymFrequency ? true : null,
+          )}
           name="gymFrequency"
           onChange={(event) => onUpdateGymFrequency(event.currentTarget.value)}
           required

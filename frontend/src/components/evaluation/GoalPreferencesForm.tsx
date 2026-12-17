@@ -40,6 +40,9 @@ function GoalPreferencesForm({
   const hasOtherDietaryPreference = answers.foodPreference.some(
     (preference) => preference !== 'sem-restricoes',
   )
+  const foodPreferenceGroupClassName = answers.foodPreference.length
+    ? 'rounded-lg border border-emerald-300 bg-emerald-50/40 p-3'
+    : 'rounded-lg border border-slate-200 p-3'
   const isFoodPreferenceDisabled = (value: string) =>
     value === 'sem-restricoes'
       ? hasFoodAllergies || hasDiabetes || hasOtherDietaryPreference
@@ -110,7 +113,10 @@ function GoalPreferencesForm({
       {/* Layout desktop */}
       <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-x-6 lg:grid">
         <div className="min-w-0">
-          <fieldset>
+          <fieldset
+            aria-required="true"
+            className={foodPreferenceGroupClassName}
+          >
             <legend className="text-sm font-semibold text-slate-800">
               Preferências Alimentares *
             </legend>
@@ -145,7 +151,11 @@ function GoalPreferencesForm({
                       >
                         <input
                           checked={answers.foodPreference.includes(value)}
-                          className="h-4 w-4 shrink-0 accent-teal-700 disabled:cursor-not-allowed"
+                          className={`h-4 w-4 shrink-0 disabled:cursor-not-allowed ${
+                            answers.foodPreference.includes(value)
+                              ? 'accent-emerald-600'
+                              : 'accent-teal-700'
+                          }`}
                           disabled={isDisabled}
                           name="foodPreference"
                           onChange={(event) =>
@@ -172,7 +182,11 @@ function GoalPreferencesForm({
                       >
                         <input
                           checked={answers.foodPreference.includes(value)}
-                          className="h-4 w-4 shrink-0 accent-teal-700"
+                          className={`h-4 w-4 shrink-0 ${
+                            answers.foodPreference.includes(value)
+                              ? 'accent-emerald-600'
+                              : 'accent-teal-700'
+                          }`}
                           name="foodPreference"
                           onChange={(event) =>
                             onUpdateFoodPreference(
@@ -222,19 +236,23 @@ function GoalPreferencesForm({
             />
           </label>
         </div>
-        <button
-          className="inline-flex h-11 shrink-0 self-end items-center justify-center gap-2 rounded-full bg-teal-700 px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none disabled:hover:bg-slate-300"
-          disabled={!canContinue}
-          type="submit"
-        >
-          Pedir Avaliação
-          <Check className="h-4 w-4" aria-hidden="true" />
-        </button>
+        {canContinue && (
+          <button
+            className="inline-flex h-11 shrink-0 self-end items-center justify-center gap-2 rounded-full bg-teal-700 px-6 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+            type="submit"
+          >
+            Pedir Avaliação
+            <Check className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {/* Layout mobile */}
       <div className="grid gap-4 lg:hidden">
-        <fieldset>
+        <fieldset
+          aria-required="true"
+          className={foodPreferenceGroupClassName}
+        >
           <legend className="text-sm font-semibold text-slate-800">
             Preferências Alimentares *
           </legend>
@@ -261,7 +279,11 @@ function GoalPreferencesForm({
                   >
                     <input
                       checked={answers.foodPreference.includes(value)}
-                      className="h-4 w-4 shrink-0 accent-teal-700 disabled:cursor-not-allowed"
+                      className={`h-4 w-4 shrink-0 disabled:cursor-not-allowed ${
+                        answers.foodPreference.includes(value)
+                          ? 'accent-emerald-600'
+                          : 'accent-teal-700'
+                      }`}
                       disabled={isDisabled}
                       name="foodPreference"
                       onChange={(event) =>
@@ -302,7 +324,11 @@ function GoalPreferencesForm({
           />
         </label>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div
+          className={`grid gap-3 ${
+            canContinue ? 'grid-cols-2' : 'grid-cols-1'
+          }`}
+        >
           <button
             className="inline-flex h-11 items-center justify-center rounded-full border border-teal-700 bg-white px-4 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50"
             onClick={onBack}
@@ -310,14 +336,15 @@ function GoalPreferencesForm({
           >
             Anterior
           </button>
-          <button
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-teal-700 px-4 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none"
-            disabled={!canContinue}
-            type="submit"
-          >
-            Seguinte
-            <Check className="h-4 w-4" aria-hidden="true" />
-          </button>
+          {canContinue && (
+            <button
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-teal-700 px-4 text-sm font-semibold text-white shadow-md transition-colors hover:bg-teal-800"
+              type="submit"
+            >
+              Seguinte
+              <Check className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -14,6 +14,7 @@ import { createEvaluation } from '../services'
 import {
   isGymRequiredActivityType,
   initialAnswers,
+  isNumberWithinRange,
   LONG_EVALUATION_NOTICE_DELAY_MS,
 } from '../utils'
 import type {
@@ -38,8 +39,6 @@ function EvaluationPage() {
     useState<EvaluationType>('ambas')
   const evaluationRequestId = useRef(0)
   const age = Number(answers.age)
-  const height = Number(answers.height)
-  const weight = Number(answers.weight)
   const isSenior = age > 65
   const doesNotPracticeSport = answers.practicesSport === 'nao'
   const canContinue =
@@ -49,15 +48,9 @@ function EvaluationPage() {
             answers.sex &&
             answers.height &&
             answers.weight &&
-            age >= 18 &&
-            age <= 80 &&
-            Number.isInteger(age) &&
-            height >= 130 &&
-            height <= 230 &&
-            Number.isInteger(height) &&
-            weight >= 35 &&
-            weight <= 300 &&
-            Number.isInteger(weight),
+            isNumberWithinRange(answers.age, 18, 80) &&
+            isNumberWithinRange(answers.height, 130, 230) &&
+            isNumberWithinRange(answers.weight, 35, 300),
         )
       : step === 1
         ? Boolean(answers.gymFrequency) &&
