@@ -69,8 +69,10 @@ export function isGymRequiredActivityType(value: string): boolean {
 }
 
 // Classe comum usada pelos campos do questionário.
-export const fieldClassName =
-  'mt-2 h-11 w-full rounded-lg border border-slate-300 bg-white/90 px-3 text-sm text-slate-900 outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15'
+const fieldBaseClassName =
+  'mt-2 h-11 w-full rounded-lg border bg-white/90 px-3 text-sm text-slate-900 outline-none transition'
+
+export const fieldClassName = `${fieldBaseClassName} border-slate-300 focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15`
 
 export function isNumberWithinRange(
   value: string,
@@ -89,10 +91,10 @@ export function getFieldValidationClassName(
   if (isValid === null) return fieldClassName
 
   const validationClassName = isValid
-    ? 'border-emerald-500 bg-emerald-50 focus:border-emerald-600 focus:ring-emerald-500/20'
-    : 'border-red-500 bg-red-50 focus:border-red-600 focus:ring-red-500/20'
+    ? 'border-2 border-green-600 focus:border-green-600 focus:ring-green-500/20'
+    : 'border-2 border-red-500 focus:border-red-600 focus:ring-red-500/20'
 
-  return `${fieldClassName} ${validationClassName}`
+  return `${fieldBaseClassName} ${validationClassName}`
 }
 
 export const goalOptions = [
